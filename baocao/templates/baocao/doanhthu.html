@@ -1,0 +1,98 @@
+{% extends 'trangchu/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Báo cáo Doanh thu - Sơn Alex{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-container { display: flex; flex-direction: column; gap: 20px; }
+    .report-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .report-title h1 { font-size: 1.5rem; font-weight: 800; color: var(--blue-700); margin: 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .stat-card { background: white; padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 15px; border: 1px solid var(--table-border); }
+    .stat-icon { width: 50px; height: 50px; background: #ecfdf5; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #10b981; }
+    .stat-info h4 { margin: 0; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-info .value { font-size: 1.4rem; font-weight: 800; color: var(--text-primary); margin-top: 4px; display: block; }
+    .filter-card { background: white; padding: 15px 25px; border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--table-border); }
+    .filter-form { display: flex; align-items: flex-end; gap: 15px; }
+    .form-group { flex: 1; }
+    .form-group label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; }
+    .table-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow-md); border: 1px solid var(--table-border); overflow: hidden; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="report-container">
+    <div class="report-header">
+        <div class="report-title"><h1>BÁO CÁO DOANH THU</h1></div>
+        <div class="report-actions"><button onclick="window.print()" class="btn btn-outline"><i class="fas fa-print"></i> IN BÁO CÁO</button></div>
+    </div>
+
+    <div class="filter-card">
+        <form method="GET" class="filter-form">
+            <div class="form-group" style="flex: 0.8;">
+                <label>Lọc nhanh</label>
+                <select name="quick_filter" class="form-control" onchange="this.form.submit()">
+                    <option value="">-- Tùy chọn --</option>
+                    <option value="today" {% if quick_filter == 'today' %}selected{% endif %}>Hôm nay</option>
+                    <option value="this_week" {% if quick_filter == 'this_week' %}selected{% endif %}>Tuần này</option>
+                    <option value="this_month" {% if quick_filter == 'this_month' %}selected{% endif %}>Tháng này</option>
+                    <option value="this_year" {% if quick_filter == 'this_year' %}selected{% endif %}>Năm nay</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Từ ngày</label><input type="date" name="start_date" class="form-control" value="{{ start_date }}"></div>
+            <div class="form-group"><label>Đến ngày</label><input type="date" name="end_date" class="form-control" value="{{ end_date }}"></div>
+            <button type="submit" class="btn btn-primary" style="padding: 10px 30px; height: 42px; color: white !important;">LỌC <i class="fas fa-filter"></i></button>
+        </form>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-info"><h4>Tổng doanh thu</h4><span class="value">{{ total_revenue|floatformat:0|intcomma }} VNĐ</span></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #fff7ed; color: #ea580c;"><i class="fas fa-shopping-cart"></i></div>
+            <div class="stat-info"><h4>Tổng đơn hàng</h4><span class="value">{{ total_orders }}</span></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #f0f9ff; color: #0284c7;"><i class="fas fa-piggy-bank"></i></div>
+            <div class="stat-info"><h4>Lợi nhuận ước tính</h4><span class="value">{{ total_profit|floatformat:0|intcomma }} VNĐ</span></div>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">STT</th>
+                    <th>Ngày bán</th>
+                    <th>Mã phiếu xuất</th>
+                    <th>Khách hàng</th>
+                    <th>Sản phẩm</th>
+                    <th class="text-right">Số lượng</th>
+                    <th class="text-right">Đơn giá bán</th>
+                    <th class="text-right">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in sale_items %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ item.goods_issue.ngay_xuat|date:"d/m/Y H:i" }}</td>
+                    <td style="font-weight: 600; color: #10b981;">{{ item.goods_issue.ma_phieu_xuat }}</td>
+                    <td>{{ item.goods_issue.khach_hang_id }}</td>
+                    <td>{{ item.san_pham.ten_san_pham }}</td>
+                    <td class="text-right">{{ item.so_luong_xuat }}</td>
+                    <td class="text-right">{{ item.don_gia|floatformat:0|intcomma }}</td>
+                    <td class="text-right" style="font-weight: 700;">{{ item.total_item_value|floatformat:0|intcomma }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center" style="padding: 40px; color: var(--text-secondary);">Không có dữ liệu doanh thu.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,326 @@
+{% extends 'trangchu/base.html' %}
+
+{% block title %}Quản lý Nhà cung cấp - Sơn Alex{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px; /* Reduced from 25px */
+    }
+
+    .header-title h1 {
+        font-size: 1.5rem; /* Reduced from 1.8rem */
+        color: var(--btn-primary);
+        margin: 0;
+        font-weight: 800;
+    }
+
+    .filter-section {
+        margin-bottom: 15px !important; /* Reduced from 20px */
+        padding: 15px !important;
+    }
+
+    .data-table th, .data-table td {
+        padding: 8px 15px !important;
+    }
+
+    .form-control {
+        height: 38px !important;
+        padding: 8px 12px !important;
+        font-size: 0.85rem !important;
+    }
+
+    .btn-search-icon {
+        height: 38px !important;
+        width: 45px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 8px !important;
+        background: var(--blue-700) !important;
+        color: white !important;
+        border: none !important;
+        cursor: pointer !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .btn-search-icon:hover {
+        background: var(--blue-600) !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .table-card {
+        margin-bottom: 0 !important;
+    }
+
+    .pagination-container {
+        padding: 10px 15px !important;
+        margin-top: 5px !important;
+        background: #f8fafc; /* Light background to distinguish */
+        border-top: 1px solid #e2e8f0;
+        border-radius: 0 0 10px 10px;
+    }
+
+    /* Custom Ombre Badges */
+    .badge-ocean {
+        padding: 3px 12px !important;
+        border-radius: 20px !important;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        border: none !important;
+        color: white !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 90px !important;
+        text-transform: none !important;
+    }
+    
+    .badge-active-ombre {
+        background: linear-gradient(135deg, #4BB4DE 0%, #345DA7 100%) !important;
+        box-shadow: 0 2px 4px rgba(52, 93, 167, 0.2);
+    }
+    
+    .badge-inactive-ombre {
+        background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%) !important;
+        box-shadow: 0 2px 4px rgba(100, 116, 139, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-title">
+        <h1>Quản lý Nhà cung cấp</h1>
+        <p>Hệ thống quản lý thông tin đối tác cung ứng.</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-primary" id="openAddModal" style="color: white !important;">
+            <i class="fas fa-plus"></i> THÊM NHÀ CUNG CẤP
+        </button>
+    </div>
+</div>
+
+<!-- Search Form -->
+<div class="filter-section card">
+    <form method="GET" action="{% url 'quanlynhacungcap:index' %}" class="filter-grid" style="display: flex; gap: 15px; align-items: flex-end;">
+        <div class="filter-group" style="flex: 1;">
+            <label style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Mã</label>
+            <input type="text" name="ma_ncc" class="form-control" value="{{ search_values.ma_ncc }}" placeholder="Mã NCC...">
+        </div>
+        <div class="filter-group" style="flex: 2;">
+            <label style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Tên nhà cung cấp</label>
+            <input type="text" name="ten_ncc" class="form-control" value="{{ search_values.ten_ncc }}" placeholder="Tên nhà cung cấp...">
+        </div>
+        <div class="filter-group" style="flex: 1;">
+            <label style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Số điện thoại</label>
+            <input type="text" name="sdt" class="form-control" value="{{ search_values.sdt }}" placeholder="SĐT...">
+        </div>
+        <div class="filter-group" style="flex: 1.5;">
+            <label style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Địa chỉ</label>
+            <input type="text" name="dia_chi" class="form-control" value="{{ search_values.dia_chi }}" placeholder="Địa chỉ...">
+        </div>
+        <div class="filter-group" style="flex: 1;">
+            <label style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Trạng thái</label>
+            <select name="trang_thai" class="form-control">
+                <option value="">Tất cả</option>
+                <option value="HOP_TAC" {% if search_values.trang_thai == 'HOP_TAC' %}selected{% endif %}>Hợp tác</option>
+                <option value="NGUNG_HOP_TAC" {% if search_values.trang_thai == 'NGUNG_HOP_TAC' %}selected{% endif %}>Ngừng hợp tác</option>
+            </select>
+        </div>
+        <button type="submit" class="btn-search-icon" title="Tìm kiếm">
+            <i class="fas fa-search"></i>
+        </button>
+    </form>
+</div>
+
+<!-- Table -->
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th class="text-left" style="width: 10%;">Mã NCC</th>
+                <th class="text-left" style="width: 25%;">Tên nhà cung cấp</th>
+                <th class="text-left" style="width: 15%;">SDT</th>
+                <th class="text-left" style="width: 15%;">Email</th>
+                <th class="text-left" style="width: 15%;">Địa chỉ</th>
+                <th class="text-left" style="width: 10%;">Trạng thái</th>
+                <th class="text-left" style="width: 10%;">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ncc in suppliers %}
+            <tr>
+                <td class="text-left" style="font-weight: 600; color: var(--btn-primary);">{{ ncc.ma_ncc }}</td>
+                <td class="text-left">{{ ncc.ten_ncc }}</td>
+                <td class="text-left">{{ ncc.so_dien_thoai|default:"--" }}</td>
+                <td class="text-left">{{ ncc.email|default:"--" }}</td>
+                <td class="text-left">{{ ncc.dia_chi|default:"--" }}</td>
+                <td class="text-left">
+                    {% if ncc.trang_thai == 'HOP_TAC' %}
+                    <span class="badge-ocean badge-active-ombre">Hợp tác</span>
+                    {% else %}
+                    <span class="badge-ocean badge-inactive-ombre">Ngừng hợp tác</span>
+                    {% endif %}
+                </td>
+                <td class="text-left">
+                    <div class="action-icons-group" style="justify-content: flex-start;">
+                        <button class="action-btn btn-edit" 
+                                onclick="openEditModal('{{ ncc.pk }}', '{{ ncc.ma_ncc }}', '{{ ncc.ten_ncc|escapejs }}', '{{ ncc.so_dien_thoai }}', '{{ ncc.email }}', '{{ ncc.dia_chi|escapejs }}', '{{ ncc.trang_thai }}')">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <a href="{% url 'quanlynhacungcap:delete_ncc' ncc.pk %}" class="action-btn btn-delete" onclick="return confirm('Bạn có chắc chắn muốn xóa nhà cung cấp này?')">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center" style="padding: 30px; color: #94a3b8;">Không tìm thấy nhà cung cấp nào.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <!-- Pagination Footer -->
+    <div class="pagination-container">
+        <div class="pagination-info">
+            Hiển thị {{ suppliers.start_index }}-{{ suppliers.end_index }} trên tổng số {{ suppliers.paginator.count }} nhà cung cấp
+        </div>
+        <div class="pagination-links">
+            {% if suppliers.has_previous %}
+                <a href="?page={{ suppliers.previous_page_number }}&ma_ncc={{ search_values.ma_ncc }}&ten_ncc={{ search_values.ten_ncc }}&sdt={{ search_values.sdt }}&dia_chi={{ search_values.dia_chi }}&q={{ search_values.q }}" class="page-btn"><i class="fas fa-chevron-left"></i></a>
+            {% endif %}
+            
+            {% for num in suppliers.paginator.page_range %}
+                {% if suppliers.number == num %}
+                    <a href="#" class="page-btn active">{{ num }}</a>
+                {% elif num > suppliers.number|add:'-3' and num < suppliers.number|add:'3' %}
+                    <a href="?page={{ num }}&ma_ncc={{ search_values.ma_ncc }}&ten_ncc={{ search_values.ten_ncc }}&sdt={{ search_values.sdt }}&dia_chi={{ search_values.dia_chi }}&q={{ search_values.q }}" class="page-btn">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            
+            {% if suppliers.has_next %}
+                <a href="?page={{ suppliers.next_page_number }}&ma_ncc={{ search_values.ma_ncc }}&ten_ncc={{ search_values.ten_ncc }}&sdt={{ search_values.sdt }}&dia_chi={{ search_values.dia_chi }}&q={{ search_values.q }}" class="page-btn"><i class="fas fa-chevron-right"></i></a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="addModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Thêm nhà cung cấp mới</h2>
+            <button class="close-modal" onclick="closeModal('addModal')">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'quanlynhacungcap:add_ncc' %}">
+            {% csrf_token %}
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Tên nhà cung cấp</label>
+                    <input type="text" name="ten_ncc" required>
+                </div>
+                <div class="form-group">
+                    <label>Số điện thoại</label>
+                    <input type="text" name="so_dien_thoai">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email">
+                </div>
+                <div class="form-group">
+                    <label>Địa chỉ</label>
+                    <textarea name="dia_chi" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary close-modal" onclick="closeModal('addModal')">HỦY</button>
+                <button type="submit" class="btn btn-primary">LƯU LẠI</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Cập nhật nhà cung cấp</h2>
+            <button class="close-modal" onclick="closeModal('editModal')">&times;</button>
+        </div>
+        <form method="POST" id="editForm">
+            {% csrf_token %}
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Mã nhà cung cấp</label>
+                    <input type="text" name="ma_ncc" id="edit_ma_ncc" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+                </div>
+                <div class="form-group">
+                    <label>Tên nhà cung cấp</label>
+                    <input type="text" name="ten_ncc" id="edit_ten_ncc" required>
+                </div>
+                <div class="form-group">
+                    <label>Số điện thoại</label>
+                    <input type="text" name="so_dien_thoai" id="edit_sdt">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" id="edit_email">
+                </div>
+                <div class="form-group">
+                    <label>Địa chỉ</label>
+                    <textarea name="dia_chi" id="edit_dia_chi" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Trạng thái</label>
+                    <select name="trang_thai" id="edit_trang_thai" class="form-control">
+                        <option value="HOP_TAC">Hợp tác</option>
+                        <option value="NGUNG_HOP_TAC">Ngừng hợp tác</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary close-modal" onclick="closeModal('editModal')">HỦY</button>
+                <button type="submit" class="btn btn-primary">CẬP NHẬT</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const addModal = document.getElementById('addModal');
+    const editModal = document.getElementById('editModal');
+    
+    document.getElementById('openAddModal').onclick = () => addModal.classList.add('active');
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+
+    function openEditModal(pk, ma, ten, sdt, email, dia_chi, trang_thai) {
+        document.getElementById('edit_ma_ncc').value = ma;
+        document.getElementById('edit_ten_ncc').value = ten;
+        document.getElementById('edit_sdt').value = sdt;
+        document.getElementById('edit_email').value = email;
+        document.getElementById('edit_dia_chi').value = dia_chi;
+        document.getElementById('edit_trang_thai').value = trang_thai;
+        
+        document.getElementById('editForm').action = `/suppliers/edit/${pk}/`;
+        editModal.classList.add('active');
+    }
+
+    window.onclick = (e) => {
+        if (e.target.classList.contains('modal-overlay')) {
+            e.target.classList.remove('active');
+        }
+    };
+</script>
+{% endblock %}

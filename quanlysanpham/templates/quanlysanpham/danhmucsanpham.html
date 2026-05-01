@@ -1,0 +1,1052 @@
+{% extends 'trangchu/base.html' %}
+{% load static %}
+
+{% block title %}Quản lý Sản phẩm - Sơn Alex{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-blue: #345DA7;
+        --secondary-blue: #3B8AC4;
+        --accent-blue: #4BB4DE;
+        --sand-beige: #EFDBCB;
+        --bg-light: #F0F4F8;
+        --border-color: #E2E8F0;
+    }
+
+    .product-page-container {
+        padding: 10px 0;
+    }
+
+    .btn-primary {
+        color: #FFFFFF !important;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(15, 23, 42, 0.4);
+        backdrop-filter: blur(4px);
+        display: none !important;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999 !important;
+    }
+
+    .modal-container {
+        background: white;
+        width: 90%;
+        max-width: 1000px;
+        border-radius: 20px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        animation: modalFadeIn 0.3s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        padding: 20px 30px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #fafafa;
+    }
+
+    .modal-header h2 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #1e293b;
+    }
+
+    .modal-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .modal-close-icon {
+        font-size: 1.8rem;
+        border: none;
+        background: none;
+        cursor: pointer;
+        color: #94a3b8;
+        padding: 0;
+        margin-left: 10px;
+    }
+
+    .modal-body {
+        padding: 20px 30px;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal-layout {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 25px;
+    }
+
+    .modal-section {
+        background: #fff;
+        border: 1px solid #f1f5f9;
+        border-radius: 12px;
+        padding: 15px 20px;
+        margin-bottom: 15px;
+    }
+
+    .modal-sidebar .modal-section {
+        background: #fcfcfc;
+        height: 100%;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .input-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .input-group {
+        margin-bottom: 15px;
+    }
+
+    .input-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+    }
+
+    .required {
+        color: #ef4444;
+    }
+
+    .input-group input,
+    .input-group select {
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background-color: #f8fafc;
+        font-size: 0.9rem;
+    }
+
+    .input-group input:focus,
+    .input-group select:focus {
+        outline: none;
+        border-color: #94a3ff;
+        background-color: #fff;
+    }
+
+    .input-group input[readonly] {
+        background-color: #f1f5f9;
+        cursor: not-allowed;
+    }
+
+    .input-hint {
+        font-size: 0.75rem;
+        color: #94a3b8;
+        margin-top: 5px;
+    }
+
+    .input-with-unit {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-with-unit input {
+        padding-right: 35px;
+        text-align: right;
+    }
+
+    .input-with-unit .unit {
+        position: absolute;
+        right: 15px;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    .sidebar-divider {
+        border: none;
+        border-top: 1px solid #e2e8f0;
+        margin: 20px 0;
+    }
+
+    .readonly-bg {
+        background-color: #f1f5f9 !important;
+        text-align: center;
+        font-weight: 700;
+    }
+
+    /* Table Styles */
+    .table-card {
+        background: white;
+        border-radius: 15px;
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+
+
+    .parent-row {
+        background-color: #ffffff;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .parent-row:hover {
+        background-color: #f8fafc;
+    }
+
+    .parent-row td {
+        font-weight: 600;
+    }
+
+    .child-row {
+        background-color: #fcfdfe;
+        display: none;
+    }
+
+    .child-row.expanded {
+        display: table-row;
+    }
+
+    .toggle-icon {
+        transition: transform 0.3s;
+        margin-right: 8px;
+        color: #64748b;
+    }
+
+    .parent-row.active .toggle-icon {
+        transform: rotate(90deg);
+    }
+
+    .color-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .color-circle {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 1px solid #e2e8f0;
+    }
+
+    .badge-unit {
+        background-color: #f1f5f9;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .action-icons {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        z-index: 10;
+    }
+
+    .btn-action i {
+        pointer-events: none;
+    }
+
+    .btn-edit {
+        color: #2563eb;
+    }
+
+    .btn-delete {
+        color: #dc2626;
+    }
+
+    .btn-action:hover {
+        background-color: #f8fafc;
+    }
+
+    /* Custom Dropdown Styles */
+    .custom-dropdown {
+        position: relative;
+        width: 100%;
+        margin-top: 5px;
+    }
+    .dropdown-selected {
+        padding: 12px 15px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background: white;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        color: #333;
+    }
+    .dropdown-list {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        z-index: 1000;
+        display: none;
+        max-height: 250px;
+        overflow-y: auto;
+        margin-top: 5px;
+        padding: 0;
+    }
+    .dropdown-list.active {
+        display: block;
+    }
+    .dropdown-item {
+        padding: 15px 20px;
+        font-size: 15px;
+        color: #1f2937;
+        cursor: pointer;
+        border-bottom: 1px solid #e5e7eb;
+        transition: background 0.2s;
+    }
+    .dropdown-item:last-child {
+        border-bottom: none;
+    }
+    .dropdown-item:hover {
+        background: #f3f4f6;
+        color: var(--primary-blue);
+    }
+
+
+    /* Pagination */
+    .pagination-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .pagination-info {
+        color: #64748b;
+        font-size: 0.85rem;
+    }
+
+    .pagination-links {
+        display: flex;
+        gap: 8px;
+    }
+
+    .page-btn {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        text-decoration: none;
+        color: #1e293b;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+
+    .page-btn.active {
+        background-color: #243064;
+        color: white;
+    }
+
+    .page-btn:hover:not(.active) {
+        background-color: #e2e8f0;
+    }
+
+    .text-right {
+        text-align: right;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .muted {
+        color: #94a3b8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="product-page-container">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h1 class="page-title" style="font-size: 1.5rem; font-weight: 800; color: var(--btn-primary); margin: 0;">Quản lý Sản phẩm</h1>
+        <div class="header-actions" style="display: flex; gap: 12px;">
+            <button id="btnAddLine" class="btn btn-primary">
+                <i class="fas fa-plus"></i> THÊM DÒNG SẢN PHẨM
+            </button>
+            <button id="btnAddProduct" class="btn btn-primary">
+                <i class="fas fa-plus"></i> THÊM SẢN PHẨM MỚI
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-section card">
+        <form method="GET" class="filter-grid" style="display: flex; gap: 20px; align-items: flex-end;">
+            <div class="filter-group" style="flex: 1;">
+                <label style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">DÒNG SƠN</label>
+                <select name="dong" class="form-control">
+                    <option value="">Tất cả dòng sơn</option>
+                    {% for d in dong_choices %}
+                    <option value="{{ d.id }}" {% if filter_params.dong == d.id|stringformat:"i" %}selected{% endif %}>{{ d.ten_dong }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group" style="flex: 1;">
+                <label style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">LOẠI SƠN</label>
+                <select name="loai" class="form-control">
+                    <option value="">Tất cả</option>
+                    {% for l in loai_choices %}
+                    <option value="{{ l.id }}" {% if filter_params.loai == l.id|stringformat:"i" %}selected{% endif %}>{{ l.ten_loai }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                TÌM KIẾM <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- Product Table -->
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 40px;" class="text-left">STT</th>
+                    <th style="width: 110px;" class="text-left">Mã hàng</th>
+                    <th class="text-left">Tên hàng</th>
+                    <th style="width: 90px;" class="text-left">Mã màu</th>
+                    <th style="width: 100px;" class="text-left">Loại sp</th>
+                    <th style="width: 70px;" class="text-left">ĐVT</th>
+                    <th style="width: 90px;" class="text-left">Tồn kho</th>
+                    <th style="width: 110px;" class="text-left">Giá bán</th>
+                    <th style="width: 130px;" class="text-left">LỢI NHUẬN (%)</th>
+                    <th style="width: 90px;" class="text-left">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in product_lines %}
+                <!-- Parent Row -->
+                <tr class="parent-row" onclick="toggleVariants('line-{{ line.id }}', this)">
+                    <td class="text-center">{{ forloop.counter }}</td>
+                    <td>
+                        <div style="display: flex; align-items: center;">
+                            <i class="fas fa-caret-right toggle-icon"></i>
+                            {{ line.ma_dong|default:"-" }}
+                        </div>
+                    </td>
+                    <td><span style="color: #1b2668; font-weight: 700;">{{ line.ten_dong }}</span></td>
+                    <td class="text-center muted">-</td>
+                    <td>{{ line.loai_son }}</td>
+                    <td class="text-center muted">-</td>
+                    <td class="text-right" style="font-weight: 700;">{{ line.total_stock }}</td>
+                    <td class="text-right muted">-</td>
+                    <td class="text-center muted">-</td>
+                    <td>
+                        <div class="action-icons">
+                            <button class="btn-action btn-edit btn-edit-line" data-line-id="{{ line.id }}"
+                                data-line-name="{{ line.ten_dong|escapejs }}">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                            <button class="btn-action btn-delete btn-delete-line" data-line-id="{{ line.id }}"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Child Rows -->
+                {% for p in line.products %}
+                <tr class="child-row line-{{ line.id }}">
+                    <td class="text-center muted">{{ forloop.parentloop.counter }}.{{ forloop.counter }}</td>
+                    <td>{{ p.ma_san_pham }}</td>
+                    <td>{{ p.mau_son.ten_mau|default:"-" }}</td>
+                    <td>
+                        <div class="color-info">
+                            <div class="color-circle"
+                                style="background-color: {{ p.mau_son.hex_code|default:'#e2e8f0' }};"></div>
+                            <span class="muted">{{ p.mau_son.ma_mau|default:"-" }}</span>
+                        </div>
+                    </td>
+                    <td class="text-center muted">-</td>
+                    <td><span class="badge-unit">{{ p.don_vi_tinh.ten_dvt }} {{ p.dung_tich.ten_dung_tich }}</span></td>
+                    <td class="text-right">{{ p.so_luong_ton }}</td>
+                    <td class="text-right">{{ p.gia_ban|floatformat:0 }}</td>
+                    <td class="text-center">{{ p.ti_le_loi_nhuan }}%</td>
+                    <td>
+                        <div class="action-icons">
+                            <button class="btn-action btn-edit btn-edit-product" data-id="{{ p.id }}"
+                                data-sku="{{ p.ma_san_pham }}" data-name="{{ p.ten_san_pham|escapejs }}"
+                                data-line="{{ p.dong_san_pham.id|default:'' }}"
+                                data-unit="{{ p.dung_tich.id|default:'' }}" data-color="{{ p.mau_son.id|default:'' }}"
+                                data-cost="{{ p.don_gia_nhap|default:0 }}" data-stock="{{ p.so_luong_ton }}"
+                                data-min-stock="{{ p.muc_ton_kho_to_thieu|default:10 }}">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                            <button class="btn-action btn-delete btn-delete-product" data-id="{{ p.id }}"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% empty %}
+                <tr>
+                    <td colspan="10" class="text-center" style="padding: 50px; color: #94a3b8;">
+                        Không tìm thấy sản phẩm nào
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Hiển thị 1-{{ product_lines|length }} của {{ product_lines|length }} dòng sản phẩm
+            </div>
+            <div class="pagination-links">
+                <a href="#" class="page-btn"><i class="fas fa-chevron-left"></i></a>
+                <a href="#" class="page-btn active">1</a>
+                <a href="#" class="page-btn">2</a>
+                <a href="#" class="page-btn">3</a>
+                <a href="#" class="page-btn"><i class="fas fa-chevron-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Product Modal -->
+<div id="productModal" class="modal-overlay">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 id="modalTitle">Thêm sản phẩm mới</h2>
+            <div class="modal-header-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">HỦY</button>
+                <button class="btn btn-primary" onclick="saveProduct()">
+                    <i class="fas fa-save"></i> LƯU
+                </button>
+                <button class="modal-close-icon" onclick="closeModal()">&times;</button>
+            </div>
+        </div>
+
+        <div class="modal-body">
+            <div class="modal-layout">
+                <!-- Left Column -->
+                <div class="modal-main-content">
+                    <!-- Section: Thông tin chung -->
+                    <div class="modal-section">
+                        <h3 class="section-title"><i class="fas fa-info-circle"></i> Thông tin chung</h3>
+                        <div class="input-grid">
+                            <div class="input-group">
+                                <label>Mã hàng hóa</label>
+                                <input type="text" id="modalSku" readonly placeholder="Hệ thống tự động sinh">
+                                <p class="input-hint">Mã định danh tự động sinh bởi hệ thống.</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Tên hàng hóa <span class="required">*</span></label>
+                                <input type="text" id="modalName" readonly placeholder="Tự động ghép từ Loại + Dòng + Phân biệt">
+                            </div>
+                            <div class="input-group">
+                                <label>Tên phân biệt (Optional)</label>
+                                <input type="text" id="modalPartName" placeholder="Vd: SIÊU BÓNG, ULTRA PRO EX..." oninput="updateFullProductName()">
+                            </div>
+                            <div class="input-group">
+                                <label>Dòng sản phẩm <span class="required">*</span></label>
+                                <select id="modalLine" onchange="updateFullProductName()">
+                                    <option value="">Chọn dòng sản phẩm</option>
+                                    {% for d in dong_choices %}
+                                    <option value="{{ d.id }}" data-name="{{ d.ten_dong }}">{{ d.ten_dong }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Đơn vị tính (ĐVT) <span class="required">*</span></label>
+                                <select id="modalUnit">
+                                    <option value="">Chọn đơn vị tính</option>
+                                    {% for dt in dung_tich_choices %}
+                                    <option value="{{ dt.id }}">{{ dt.ten_dung_tich }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Quy cách đóng gói (Optional)</label>
+                                <select id="modalDVT">
+                                    <option value="">Chọn quy cách (Thùng, Lon...)</option>
+                                    {% for dvt in dvt_choices %}
+                                    <option value="{{ dvt.id }}">{{ dvt.ten_dvt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Đặc tính ngành sơn -->
+                    <div class="modal-section">
+
+                        <div class="input-group full-width" style="margin-bottom: 15px;">
+                            <label>Mức cảnh báo tối thiểu</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="modalMinStock" value="10" style="text-align: left; padding-right: 40px;">
+                                <span class="unit">sp</span>
+                            </div>
+                            <p class="input-hint">Cảnh báo khi tồn kho dưới mức này.</p>
+                        </div>
+
+                        <div class="input-group full-width">
+                            <label>Mã màu</label>
+                            <select id="modalColor">
+                                <option value="">Chọn mã màu chuẩn từ thư viện</option>
+                                {% for m in mau_choices %}
+                                <option value="{{ m.id }}">{{ m.ma_mau }} - {{ m.ten_mau }}</option>
+                                {% endfor %}
+                            </select>
+                            <p class="input-hint">Chọn mã màu chuẩn từ thư viện Pantone/HEX của hệ thống.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column (Sidebar) -->
+                <div class="modal-sidebar">
+                    <div class="modal-section">
+                        <h3 class="section-title"><i class="fas fa-money-bill-wave"></i> Giá & Hiệu suất</h3>
+                        <div class="sidebar-inputs">
+                            <div class="input-group">
+                                <label>Giá vốn (VNĐ)</label>
+                                <div class="input-with-unit">
+                                    <input type="text" id="modalCost" value="0" class="readonly-bg" readonly oninput="calculatePrice()">
+                                    <span class="unit">đ</span>
+                                </div>
+                                <p class="input-hint">Tự động cập nhật từ hệ thống phiếu nhập.</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Tỷ lệ lợi nhuận</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="modalProfit" value="25" oninput="calculatePrice()">
+                                    <span class="unit">%</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>Giá bán dự kiến (VNĐ)</label>
+                                <div class="input-with-unit">
+                                    <input type="text" id="modalPrice" readonly value="0">
+                                    <span class="unit">đ</span>
+                                </div>
+                                <p class="input-hint">Tự động tính dựa trên Giá vốn & Tỷ lệ lợi nhuận.</p>
+                            </div>
+                            <hr class="sidebar-divider">
+                            <div class="input-group">
+                                <label>Tồn kho (Tự động)</label>
+                                <input type="text" id="modalStock" readonly value="0" class="readonly-bg">
+                                <p class="input-hint">Hệ thống tự động cập nhật từ phiếu nhập/xuất.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal: Thêm Dòng sản phẩm mới -->
+<div id="lineModal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 500px; overflow: visible;">
+        <div class="modal-header">
+            <h2 id="lineModalTitle">Thêm dòng sản phẩm mới</h2>
+            <div class="modal-header-actions">
+                <button class="modal-close-icon" onclick="closeLineModal()">&times;</button>
+            </div>
+        </div>
+
+        <div class="modal-body" style="overflow: visible;">
+            <div class="input-group">
+                <label>Mã dòng sản phẩm <span class="required">*</span></label>
+                <input type="text" id="lineSku" readonly placeholder="Tự động điền">
+            </div>
+            <div class="input-group">
+                <label>Tên dòng sản phẩm <span class="required">*</span></label>
+                <input type="text" id="lineName" placeholder="Nhập tên thương mại của hệ sơn">
+            </div>
+            <div class="input-group">
+                <label>Loại sơn <span class="required">*</span></label>
+                <div class="custom-dropdown" id="lineTypeDropdown">
+                    <div class="dropdown-selected" onclick="document.getElementById('lineTypeList').classList.toggle('active')">
+                        <span id="lineTypeDisplay">Chọn phân loại sơn</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="dropdown-list" id="lineTypeList">
+                        {% for l in loai_choices %}
+                        <div class="dropdown-item" onclick="selectLineType('{{ l.id }}', '{{ l.ten_loai }}')">
+                            {{ l.ten_loai }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" id="lineType" value="">
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="closeLineModal()">HỦY</button>
+                <button class="btn btn-primary" onclick="saveLine()"><i class="fas fa-save"></i> LƯU</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    console.log("Product Management JS Initializing...");
+
+    function toggleVariants(lineId, rowEl) {
+        const variants = document.querySelectorAll('.' + lineId);
+        rowEl.classList.toggle('active');
+        variants.forEach(row => {
+            row.classList.toggle('expanded');
+        });
+    }
+
+    // Modal Functions
+    function openModal(mode, data = null) {
+        console.log("Opening Modal:", mode, data);
+        const modal = document.getElementById('productModal');
+        const title = document.getElementById('modalTitle');
+
+        if (!modal) {
+            console.error("Modal element not found!");
+            return;
+        }
+
+        if (mode === 'edit') {
+            title.innerText = 'Chỉnh sửa sản phẩm';
+            document.getElementById('modalSku').value = data.sku || '';
+            document.getElementById('modalName').value = data.name || '';
+            document.getElementById('modalLine').value = data.line || '';
+            document.getElementById('modalUnit').value = data.unit || '';
+            document.getElementById('modalColor').value = data.color || '';
+            document.getElementById('modalCost').value = data.cost || 0;
+            document.getElementById('modalStock').value = data.stock || 0;
+            document.getElementById('modalMinStock').value = data.minStock || 10;
+        } else {
+            title.innerText = 'Thêm sản phẩm mới';
+            // Clear form
+            document.getElementById('modalSku').value = '';
+            document.getElementById('modalName').value = '';
+            document.getElementById('modalLine').value = '';
+            document.getElementById('modalUnit').value = '';
+            document.getElementById('modalColor').value = '';
+            document.getElementById('modalCost').value = 0;
+            document.getElementById('modalProfit').value = 25;
+            document.getElementById('modalStock').value = 0;
+            document.getElementById('modalMinStock').value = 10;
+        }
+
+        calculatePrice();
+        modal.style.setProperty('display', 'flex', 'important');
+        console.log("Modal display set to flex");
+    }
+
+    function closeModal() {
+        document.getElementById('productModal').style.display = 'none';
+    }
+
+    function calculatePrice() {
+        const costInput = document.getElementById('modalCost');
+        const profitInput = document.getElementById('modalProfit');
+        const priceInput = document.getElementById('modalPrice');
+
+        if (!costInput || !profitInput || !priceInput) return;
+
+        const cost = parseFloat(costInput.value) || 0;
+        const profit = parseFloat(profitInput.value) || 0;
+        const price = cost * (1 + profit / 100);
+        priceInput.value = Math.round(price).toLocaleString();
+    }
+
+    function updateFullProductName() {
+        const typeSelect = document.getElementById('modalType');
+        const lineSelect = document.getElementById('modalLine');
+        const partNameInput = document.getElementById('modalPartName');
+        const fullNameInput = document.getElementById('modalName');
+
+        let fullName = "";
+        
+        // Since Loại Sơn is removed from the form, we can fetch it via an API,
+        // or just accept that the name won't include it in the live preview.
+        // For now, we will just use the Dòng Sơn name and Phân biệt name.
+        if (lineSelect && lineSelect.selectedIndex > 0) {
+            fullName += lineSelect.options[lineSelect.selectedIndex].getAttribute('data-name').toUpperCase();
+        }
+        
+        if (partNameInput && partNameInput.value) {
+            fullName += (fullName ? " " : "") + partNameInput.value.toUpperCase();
+        }
+        
+        fullNameInput.value = fullName;
+    }
+
+    function saveProduct() {
+        const data = {
+            ten_phan_biet: document.getElementById('modalPartName').value,
+            dong_id: document.getElementById('modalLine').value,
+            dung_tich_id: document.getElementById('modalUnit').value,
+            don_vi_tinh_id: document.getElementById('modalDVT').value,
+            mau_son_id: document.getElementById('modalColor').value,
+            // don_gia_nhap is no longer submitted from this form, but we can pass 0
+            don_gia_nhap: 0,
+            ti_le_loi_nhuan: parseFloat(document.getElementById('modalProfit').value) || 25,
+            muc_ton_kho_to_thieu: parseInt(document.getElementById('modalMinStock').value) || 10
+        };
+
+        if (!data.dong_id || !data.dung_tich_id || !data.don_vi_tinh_id) {
+            alert('Vui lòng điền đầy đủ các thông tin bắt buộc (*)');
+            return;
+        }
+
+        fetch('{% url "quanlysanpham:add_product" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert(result.message);
+                location.reload();
+            } else {
+                alert('Lỗi: ' + result.message);
+            }
+        });
+    }
+
+    // Line Modal Functions
+    function openLineModal() {
+        document.getElementById('lineName').value = '';
+        document.getElementById('lineType').value = '';
+        document.getElementById('lineTypeDisplay').innerText = 'Chọn phân loại sơn';
+        document.getElementById('lineTypeList').classList.remove('active');
+        document.getElementById('lineModal').style.setProperty('display', 'flex', 'important');
+    }
+
+    function closeLineModal() {
+        document.getElementById('lineModal').style.setProperty('display', 'none', 'important');
+    }
+
+    function selectLineType(id, name) {
+        document.getElementById('lineType').value = id;
+        document.getElementById('lineTypeDisplay').innerText = name;
+        document.getElementById('lineTypeList').classList.remove('active');
+    }
+
+    function saveLine() {
+        const data = {
+            ten_dong: document.getElementById('lineName').value,
+            loai_son_id: document.getElementById('lineType').value
+        };
+
+        if (!data.ten_dong || !data.loai_son_id) {
+            alert('Vui lòng nhập tên dòng và loại sơn');
+            return;
+        }
+
+        fetch('{% url "quanlysanpham:add_line" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert(result.message);
+                location.reload();
+            } else {
+                alert('Lỗi: ' + result.message);
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        console.log("DOM Content Loaded - Setting up listeners");
+
+        // Add Product Button
+        const btnAdd = document.getElementById('btnAddProduct');
+        if (btnAdd) {
+            btnAdd.addEventListener('click', function () {
+                openModal('add');
+            });
+        }
+
+        // Add Line Button
+        const btnAddLine = document.getElementById('btnAddLine');
+        if (btnAddLine) {
+            btnAddLine.addEventListener('click', function () {
+                openLineModal();
+            });
+        }
+
+        // Edit Product Buttons (Child rows)
+        document.querySelectorAll('.btn-edit-product').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const data = {
+                    id: this.getAttribute('data-id'),
+                    sku: this.getAttribute('data-sku'),
+                    name: this.getAttribute('data-name'),
+                    line: this.getAttribute('data-line'),
+                    unit: this.getAttribute('data-unit'),
+                    color: this.getAttribute('data-color'),
+                    cost: parseFloat(this.getAttribute('data-cost')) || 0,
+                    stock: this.getAttribute('data-stock'),
+                    minStock: this.getAttribute('data-min-stock')
+                };
+                openModal('edit', data);
+            });
+        });
+
+        // Edit Line Buttons (Parent rows - Optional logic)
+        document.querySelectorAll('.btn-edit-line').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                alert('Chỉnh sửa dòng sản phẩm: ' + this.getAttribute('data-line-name'));
+            });
+        });
+
+        // Delete Line Buttons (Parent rows)
+        document.querySelectorAll('.btn-delete-line').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation(); // Ngăn mở rộng/thu gọn
+                const id = this.getAttribute('data-line-id');
+                if (confirm('Bạn có chắc chắn muốn xóa dòng sản phẩm này không?')) {
+                    fetch(`/products/delete-line/${id}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}',
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.success) {
+                            alert(result.message);
+                            location.reload();
+                        } else {
+                            alert('Lỗi: ' + result.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Đã xảy ra lỗi khi thực hiện thao tác.');
+                    });
+                }
+            });
+        });
+
+        // Delete Product Buttons
+        document.querySelectorAll('.btn-delete-product').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const id = this.getAttribute('data-id');
+                if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này không?')) {
+                    fetch(`/products/delete/${id}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}',
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.success) {
+                            alert(result.message);
+                            location.reload();
+                        } else {
+                            alert('Lỗi: ' + result.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Đã xảy ra lỗi khi thực hiện thao tác.');
+                    });
+                }
+            });
+        });
+
+        // Expand first group by default
+        const firstParent = document.querySelector('.parent-row');
+        if (firstParent) firstParent.click();
+
+        // Close modals and dropdowns when clicking outside
+        window.addEventListener('click', function (event) {
+            const productModal = document.getElementById('productModal');
+            const lineModal = document.getElementById('lineModal');
+            if (event.target == productModal) {
+                closeModal();
+            }
+            if (event.target == lineModal) {
+                closeLineModal();
+            }
+            
+            // Close custom dropdown if clicked outside
+            const dropdown = document.getElementById('lineTypeDropdown');
+            if (dropdown && !dropdown.contains(event.target)) {
+                document.getElementById('lineTypeList').classList.remove('active');
+            }
+        });
+    });
+</script>
+{% endblock %}

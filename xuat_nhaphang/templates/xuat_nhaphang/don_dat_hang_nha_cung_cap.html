@@ -1,0 +1,348 @@
+{% extends 'trangchu/base.html' %}
+{% load static %}
+
+{% block title %}Đơn đặt hàng nhà cung cấp - Sơn Alex{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <div class="header-title">
+        <h1>Đơn đặt hàng nhà cung cấp</h1>
+        <p>Quản lý danh sách đơn hàng và liên hệ nhà cung cấp</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn-primary" onclick="openModal('modal-create-po')">
+            <i class="fas fa-plus"></i> Tạo đơn đặt hàng
+        </button>
+    </div>
+</div>
+
+<div class="filter-card">
+    <form method="GET" class="filter-grid">
+        <div class="filter-group">
+            <label>Mã đơn hàng</label>
+            <input type="text" name="q" placeholder="Tìm theo mã đơn..." value="{{ request.GET.q }}">
+        </div>
+        <div class="filter-group">
+            <label>Nhà cung cấp</label>
+            <select name="ncc">
+                <option value="">Tất cả NCC</option>
+                {% for ncc in nccs %}
+                <option value="{{ ncc.id }}" {% if request.GET.ncc == ncc.id|stringformat:"i" %}selected{% endif %}>{{ ncc.ten_ncc }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Trạng thái</label>
+            <select name="status">
+                <option value="">Tất cả trạng thái</option>
+                <option value="CHO_GIAO">Chờ giao</option>
+                <option value="DA_NHAN">Đã nhận hàng</option>
+                <option value="DA_HUY">Đã hủy</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <button type="submit" class="btn-search">
+                <i class="fas fa-search"></i> Lọc
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Mã đơn hàng</th>
+                <th>Nhà cung cấp</th>
+                <th>Ngày đặt</th>
+                <th>Dự kiến nhận</th>
+                <th>Trạng thái</th>
+                <th class="text-right">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td><strong>{{ item.ma_don_hang }}</strong></td>
+                <td>{{ item.nha_cung_cap.ten_ncc }}</td>
+                <td>{{ item.ngay_dat|date:"d/m/Y" }}</td>
+                <td>{{ item.ngay_du_kien_nhan|date:"d/m/Y" }}</td>
+                <td>
+                    <span class="badge {% if item.trang_thai == 'CHO_GIAO' %}badge-sales{% elif item.trang_thai == 'DA_NHAN' %}badge-warehouse{% else %}badge-admin{% endif %}">
+                        {{ item.get_trang_thai_display }}
+                    </span>
+                </td>
+                <td class="text-right">
+                    <button class="action-btn" title="Chi tiết"><i class="fas fa-eye"></i></button>
+                    <button class="action-btn" title="Sửa"><i class="fas fa-edit"></i></button>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center" style="padding: 40px; color: var(--text-muted);">
+                    <i class="fas fa-file-invoice" style="font-size: 3rem; display: block; margin-bottom: 15px; opacity: 0.3;"></i>
+                    Chưa có dữ liệu đơn đặt hàng
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Đơn đặt hàng NCC -->
+<div id="modal-create-po" class="modal-overlay">
+    <div class="modal-content" style="max-width: 900px; padding: 0; overflow: hidden; border-radius: 10px;">
+        <div class="modal-header-ref" style="background: #fff; padding: 20px; border-bottom: 2px solid #333; position: relative;">
+            <h2 style="text-align: center; margin: 0; font-weight: 800; text-transform: uppercase;">ĐƠN ĐẶT HÀNG NCC</h2>
+            <button class="close-modal" onclick="closeModal('modal-create-po')" style="position: absolute; right: 20px; top: 20px; background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+        </div>
+        
+        <form method="POST" action="{% url 'xuat_nhaphang:don_dat_hang_nha_cung_cap' %}" style="padding: 20px;">
+            {% csrf_token %}
+            <div style="background: #e5e7eb; padding: 20px; border-radius: 8px; border: 1px solid #999; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 25px;">
+                <div class="ref-group-container">
+                    <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 15px;">Thông tin chung</h3>
+                    <div class="ref-input-row">
+                        <label>Nhà cung cấp</label>
+                        <select name="nha_cung_cap_id" class="ref-select" onchange="updateNccInfoPO(this)">
+                            <option value="">-- Chọn nhà cung cấp --</option>
+                            {% for ncc in nccs %}
+                            <option value="{{ ncc.id }}" data-phone="{{ ncc.so_dien_thoai }}" data-address="{{ ncc.dia_chi }}">{{ ncc.ten_ncc }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="ref-input-row">
+                        <label>Số điện thoại</label>
+                        <input type="text" id="ncc-phone-po" readonly style="background: #d1d5db;">
+                    </div>
+                </div>
+                
+                <div class="ref-group-container">
+                    <div style="margin-top: 35px;">
+                        <div class="ref-input-row">
+                            <label>Mã phiếu</label>
+                            <input type="text" value="XXXXX" readonly style="background: #d1d5db; border: 1px solid #999;">
+                        </div>
+                        <div class="ref-input-row">
+                            <label>Ngày dự kiến nhận</label>
+                            <input type="date" name="ngay_du_kien_nhan" required style="border: 1px solid #7c3aed; padding: 5px; border-radius: 4px; flex: 1;">
+                        </div>
+                        <div class="ref-input-row">
+                            <label>Ghi chú</label>
+                            <textarea name="ghi_chu" style="height: 60px; padding: 8px; border: 1px solid #7c3aed; border-radius: 4px; flex: 1;"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="font-size: 1.5rem; font-weight: 700; color: #333;">Danh sách hàng hóa</h3>
+                    <button type="button" onclick="addPoRow()" style="background: #22c55e; color: white; border: none; padding: 8px 20px; border-radius: 50px; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <i class="fas fa-plus-circle"></i> Thêm
+                    </button>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="ref-table" id="po-items-table">
+                        <thead>
+                            <tr>
+                                <th width="50">STT</th>
+                                <th>Tên hàng hóa</th>
+                                <th width="100">Mã hàng</th>
+                                <th width="100">Đơn vị tính</th>
+                                <th width="120">Đơn giá</th>
+                                <th width="80">Số lượng</th>
+                                <th width="100">Chiết khấu</th>
+                                <th width="120">Thành tiền</th>
+                                <th width="50"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="po-item-row">
+                                <td class="stt text-center">1</td>
+                                <td>
+                                    <select class="row-product-name ref-select" onchange="onProductNameChange(this)" required>
+                                        <option value="">-- Chọn sản phẩm --</option>
+                                    </select>
+                                    <input type="hidden" name="san_pham_id[]" class="row-san-pham-id">
+                                </td>
+                                <td>
+                                    <select name="ma_mau[]" class="ref-select">
+                                        <option value="">-- Màu --</option>
+                                        {% for mau in mau_sons %}
+                                        <option value="{{ mau.ma_mau }}">{{ mau.ma_mau }} - {{ mau.ten_mau }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                <td>
+                                    <select class="row-volume-unit ref-select" onchange="onVolumeChange(this)" required>
+                                        <option value="">-- ĐVT --</option>
+                                    </select>
+                                </td>
+                                <td><input type="number" name="don_gia[]" class="ref-item-price" step="0.01" oninput="calculatePoTotal(this)"></td>
+                                <td><input type="number" name="so_luong[]" class="ref-item-qty" value="1" min="1" oninput="calculatePoTotal(this)"></td>
+                                <td><input type="number" name="chiet_khau[]" class="ref-item-discount" value="0" min="0" max="100" oninput="calculatePoTotal(this)"></td>
+                                <td><input type="text" class="ref-item-total" readonly value="0"></td>
+                                <td class="text-center">
+                                    <button type="button" onclick="removePoRow(this)" style="background: none; border: none; color: #ef4444; font-size: 1.2rem; cursor: pointer;">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; display: flex; flex-direction: column; align-items: flex-end; gap: 20px;">
+                <div style="background: #e5e7eb; padding: 10px 40px; border-radius: 50px; display: flex; align-items: center; gap: 30px;">
+                    <span style="font-weight: 800; font-size: 1.1rem; text-transform: uppercase;">TỔNG TIỀN:</span>
+                    <span id="grand-total-po" style="font-weight: 800; font-size: 1.1rem;">0 đ</span>
+                </div>
+                <button type="submit" style="background: #0000aa; color: white; border: none; padding: 10px 50px; border-radius: 12px; font-weight: 700; cursor: pointer;">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.ref-input-row { display: flex; align-items: center; gap: 15px; margin-bottom: 12px; }
+.ref-input-row label { width: 130px; font-size: 0.9rem; color: #333; }
+.ref-input-row input { flex: 1; padding: 8px 12px; border: 1px solid #7c3aed; border-radius: 4px; font-size: 0.9rem; outline: none; }
+.ref-table { width: 100%; border-collapse: collapse; }
+.ref-table th { background: #e5e7eb; padding: 12px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: #333; border-bottom: 2px solid #ccc; }
+.ref-table td { padding: 10px 5px; border-bottom: 1px solid #333; }
+.ref-select, .ref-table input { width: 100%; border: none; border-bottom: 1px solid #333; padding: 5px; font-size: 0.9rem; outline: none; }
+.ref-table input[readonly] { background: transparent; border-bottom: none; }
+</style>
+
+<script>
+    const allProducts = [
+        {% for sp in san_phams %}
+        {
+            id: "{{ sp.id }}",
+            sku: "{{ sp.ma_san_pham }}",
+            name: "{{ sp.ten_san_pham }}",
+            volume: "{{ sp.dung_tich.ten_dung_tich }}",
+            unit: "{{ sp.don_vi_tinh.ten_dvt }}",
+            price: {{ sp.don_gia_nhap|stringformat:".2f" }}
+        },
+        {% endfor %}
+    ];
+
+    const productsByName = {};
+    allProducts.forEach(p => {
+        if (!productsByName[p.name]) productsByName[p.name] = [];
+        productsByName[p.name].push(p);
+    });
+
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+function updateNccInfoPO(select) {
+    const opt = select.options[select.selectedIndex];
+    document.getElementById('ncc-phone-po').value = opt.dataset.phone || '';
+}
+
+function populateProductSelect(select) {
+    const names = Object.keys(productsByName).sort();
+    names.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        select.appendChild(opt);
+    });
+}
+
+function onProductNameChange(select) {
+    const row = select.closest('tr');
+    const name = select.value;
+    const volumeSelect = row.querySelector('.row-volume-unit');
+    const idInput = row.querySelector('.row-san-pham-id');
+    const priceInput = row.querySelector('.ref-item-price');
+    
+    volumeSelect.innerHTML = '<option value="">-- ĐVT --</option>';
+    idInput.value = '';
+    priceInput.value = '';
+    
+    if (name && productsByName[name]) {
+        productsByName[name].forEach(variant => {
+            const opt = document.createElement('option');
+            opt.value = variant.id;
+            opt.textContent = `${variant.volume} (${variant.unit})`;
+            opt.dataset.price = variant.price;
+            volumeSelect.appendChild(opt);
+        });
+    }
+    calculatePoTotal(row.querySelector('.ref-item-qty'));
+}
+
+function onVolumeChange(select) {
+    const row = select.closest('tr');
+    const opt = select.options[select.selectedIndex];
+    const idInput = row.querySelector('.row-san-pham-id');
+    const priceInput = row.querySelector('.ref-item-price');
+    
+    if (opt.value) {
+        idInput.value = opt.value;
+        priceInput.value = opt.dataset.price;
+    } else {
+        idInput.value = '';
+        priceInput.value = '';
+    }
+    calculatePoTotal(row.querySelector('.ref-item-qty'));
+}
+
+function calculatePoTotal(input) {
+    const row = input.closest('tr');
+    const qty = parseFloat(row.querySelector('.ref-item-qty').value) || 0;
+    const price = parseFloat(row.querySelector('.ref-item-price').value) || 0;
+    const discount = parseFloat(row.querySelector('.ref-item-discount').value) || 0;
+    const total = (qty * price) * (1 - discount / 100);
+    row.querySelector('.ref-item-total').value = new Intl.NumberFormat('vi-VN').format(total);
+    updateGrandTotalPo();
+}
+
+function updateGrandTotalPo() {
+    let grand = 0;
+    document.querySelectorAll('.ref-item-total').forEach(el => { 
+        grand += parseFloat(el.value.replace(/\./g, '')) || 0; 
+    });
+    document.getElementById('grand-total-po').innerText = new Intl.NumberFormat('vi-VN').format(grand) + ' đ';
+}
+
+function addPoRow() {
+    const tbody = document.querySelector('#po-items-table tbody');
+    const firstRow = tbody.querySelector('.po-item-row');
+    const newRow = firstRow.cloneNode(true);
+    
+    newRow.querySelector('.row-product-name').selectedIndex = 0;
+    newRow.querySelector('.row-volume-unit').innerHTML = '<option value="">-- ĐVT --</option>';
+    newRow.querySelector('.row-san-pham-id').value = '';
+    newRow.querySelector('select[name="ma_mau[]"]').selectedIndex = 0;
+
+    newRow.querySelectorAll('input').forEach(i => {
+        i.value = i.classList.contains('ref-item-qty') ? '1' : (i.classList.contains('ref-item-discount') ? '0' : (i.classList.contains('ref-item-total') ? '0' : ''));
+    });
+    
+    tbody.appendChild(newRow);
+    updateSTTPo();
+}
+
+function removePoRow(btn) {
+    if (document.querySelectorAll('.po-item-row').length > 1) {
+        btn.closest('tr').remove();
+        updateSTTPo();
+        updateGrandTotalPo();
+    }
+}
+
+function updateSTTPo() {
+    document.querySelectorAll('.po-item-row').forEach((row, idx) => { row.querySelector('.stt').innerText = idx + 1; });
+}
+
+// Init
+document.querySelectorAll('.row-product-name').forEach(populateProductSelect);
+</script>
+{% endblock %}

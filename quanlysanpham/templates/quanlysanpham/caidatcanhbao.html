@@ -1,0 +1,367 @@
+{% extends 'trangchu/base.html' %}
+{% load static %}
+
+{% block title %}Cài đặt Cảnh báo Hạn sử dụng - Sơn Alex{% endblock %}
+
+{% block extra_css %}
+<style>
+    .settings-container {
+        padding: 12px 20px;
+        background-color: #f8fafc;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .page-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 12px;
+    }
+
+    .settings-grid {
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    .settings-card {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 12px;
+        border-bottom: 1px solid #f1f5f9;
+        padding-bottom: 8px;
+    }
+
+    /* Toggle Switch */
+    .toggle-group {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .toggle-label {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 48px;
+        height: 24px;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: #e2e8f0;
+        transition: .4s;
+        border-radius: 24px;
+    }
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 18px; width: 18px;
+        left: 3px; bottom: 3px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+
+    input:checked + .slider { background-color: #243064; }
+    input:checked + .slider:before { transform: translateX(24px); }
+
+    /* Inputs */
+    .input-group { margin-bottom: 20px; }
+    .input-label { display: block; font-size: 0.85rem; font-weight: 600; color: #64748b; margin-bottom: 8px; }
+    .select-input, .text-input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        color: #1e293b;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+        font-size: 0.95rem;
+        color: #475569;
+        cursor: pointer;
+    }
+
+    /* Threshold Cards */
+    .threshold-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 12px;
+    }
+
+    .threshold-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px;
+    }
+
+    .threshold-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-early { background: #3b82f6; }
+    .dot-medium { background: #f59e0b; }
+    .dot-urgent { background: #ef4444; }
+
+    .days-input-wrapper {
+        display: flex;
+        align-items: center;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0 12px;
+    }
+
+    .days-input-wrapper input {
+        border: none;
+        padding: 6px 0;
+        width: 100%;
+        text-align: center;
+        font-weight: 700;
+        font-size: 1rem;
+        outline: none;
+    }
+
+    .days-unit { color: #94a3b8; font-size: 0.85rem; }
+
+    .threshold-hint { font-size: 0.7rem; color: #94a3b8; margin-top: 5px; }
+
+    .info-box {
+        background: #f1f5f9;
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        color: #475569;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Override Table */
+    .override-card { margin-top: 25px; }
+    .override-table { width: 100%; border-collapse: collapse; margin-top: 15px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .override-table th { text-align: left; padding: 12px; font-size: 0.75rem; color: white; background: #1e293b; text-transform: uppercase; border-bottom: 1px solid var(--border-color); }
+    .override-table td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; }
+    
+    .override-input { width: 80px; padding: 6px; border: 1px solid #e2e8f0; border-radius: 6px; text-align: center; }
+
+    /* Footer Buttons */
+    .footer-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .btn-restore {
+        padding: 12px 24px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        border-radius: 8px;
+        font-weight: 600;
+        color: #475569;
+        cursor: pointer;
+    }
+
+    .btn-save {
+        padding: 10px 24px;
+        background: #1e293b;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <h1 class="page-title">Cài đặt cảnh báo hạn sử dụng</h1>
+
+    <div class="settings-grid">
+
+        <!-- Thresholds -->
+        <div class="settings-card">
+            <h2 class="card-title">Ngưỡng cảnh báo</h2>
+
+            <div class="threshold-grid">
+                <!-- Early -->
+                <div class="threshold-item">
+                    <div class="threshold-header">
+                        <span class="dot dot-early"></span>
+                        <span>Cảnh báo sớm</span>
+                    </div>
+                    <div class="days-input-wrapper">
+                        <input type="number" id="input-early" value="180">
+                        <span class="days-unit">ngày</span>
+                    </div>
+                    <p class="threshold-hint">Lập kế hoạch bán hàng và khuyến mãi</p>
+                </div>
+
+                <!-- Medium -->
+                <div class="threshold-item">
+                    <div class="threshold-header">
+                        <span class="dot dot-medium"></span>
+                        <span>Cảnh báo trung bình</span>
+                    </div>
+                    <div class="days-input-wrapper">
+                        <input type="number" id="input-medium" value="90">
+                        <span class="days-unit">ngày</span>
+                    </div>
+                    <p class="threshold-hint">Ưu tiên luân chuyển kho</p>
+                </div>
+
+                <!-- Urgent -->
+                <div class="threshold-item">
+                    <div class="threshold-header">
+                        <span class="dot dot-urgent"></span>
+                        <span>Cảnh báo khẩn cấp</span>
+                    </div>
+                    <div class="days-input-wrapper">
+                        <input type="number" id="input-urgent" value="30">
+                        <span class="days-unit">ngày</span>
+                    </div>
+                    <p class="threshold-hint">Cần xử lý ngay lập tức</p>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                <span>Các cấp độ cảnh báo phải tuân theo logic: Sớm > Trung bình > Khẩn cấp.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overrides -->
+    <div class="settings-card override-card">
+        <h2 class="card-title" style="border:none; margin-bottom: 5px;">Ghi đè theo loại sản phẩm</h2>
+        <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 20px;">Set custom thresholds for specific chemical compositions</p>
+
+        <table class="override-table">
+            <thead>
+                <tr>
+                    <th>Loại sản phẩm</th>
+                    <th>Early (Days)</th>
+                    <th>Medium (Days)</th>
+                    <th>Urgent (Days)</th>
+                    <th>Tùy chỉnh ghi đè</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loai in loai_son %}
+                <tr class="override-row">
+                    <td style="font-weight: 600; color: #1e293b;">{{ loai.ten_loai }}</td>
+                    <td class="cell-early" style="color: #94a3b8;">
+                        Mặc định (180)
+                    </td>
+                    <td class="cell-medium" style="color: #94a3b8;">
+                        Mặc định (90)
+                    </td>
+                    <td class="cell-urgent" style="color: #94a3b8;">
+                        Mặc định (30)
+                    </td>
+                    <td>
+                        <label class="switch">
+                            <input type="checkbox" class="override-toggle" onchange="toggleRowOverride(this)">
+                            <span class="slider"></span>
+                        </label>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer-actions">
+        <button class="btn-restore">Khôi phục mặc định</button>
+        <button class="btn-save">Lưu cài đặt</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const topInputs = {
+        early: document.getElementById('input-early'),
+        medium: document.getElementById('input-medium'),
+        urgent: document.getElementById('input-urgent')
+    };
+
+    function updateDefaults() {
+        const overrides = document.querySelectorAll('.override-row');
+        overrides.forEach(row => {
+            const checkbox = row.querySelector('.override-toggle');
+            if (!checkbox.checked) {
+                row.querySelector('.cell-early').innerText = `Mặc định (${topInputs.early.value})`;
+                row.querySelector('.cell-medium').innerText = `Mặc định (${topInputs.medium.value})`;
+                row.querySelector('.cell-urgent').innerText = `Mặc định (${topInputs.urgent.value})`;
+            }
+        });
+    }
+
+    // Listen to top inputs to update "Default" text in table
+    Object.values(topInputs).forEach(input => {
+        input.addEventListener('input', updateDefaults);
+    });
+
+    function toggleRowOverride(checkbox) {
+        const row = checkbox.closest('tr');
+        const cells = {
+            early: row.querySelector('.cell-early'),
+            medium: row.querySelector('.cell-medium'),
+            urgent: row.querySelector('.cell-urgent')
+        };
+
+        if (checkbox.checked) {
+            cells.early.innerHTML = `<input type="number" class="override-input" value="${topInputs.early.value}">`;
+            cells.medium.innerHTML = `<input type="number" class="override-input" value="${topInputs.medium.value}">`;
+            cells.urgent.innerHTML = `<input type="number" class="override-input" value="${topInputs.urgent.value}">`;
+        } else {
+            cells.early.innerText = `Mặc định (${topInputs.early.value})`;
+            cells.medium.innerText = `Mặc định (${topInputs.medium.value})`;
+            cells.urgent.innerText = `Mặc định (${topInputs.urgent.value})`;
+        }
+    }
+
+    // Initialize state
+    document.addEventListener('DOMContentLoaded', () => {
+        updateDefaults(); // Ensure table shows correct defaults on load
+    });
+</script>
+{% endblock %}

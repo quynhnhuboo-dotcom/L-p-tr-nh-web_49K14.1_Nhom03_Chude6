@@ -1,0 +1,224 @@
+{% extends 'trangchu/base.html' %}
+
+{% block title %}Chi tiết phiếu kiểm kê - Sơn Alex{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-content {
+        overflow: hidden !important;
+    }
+
+    .page-header,
+    .audit-info-card,
+    .audit-footer {
+        flex-shrink: 0;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .header-title h1 {
+        font-size: 1.5rem;
+        color: var(--primary-blue);
+        font-weight: 700;
+    }
+
+    .badge-status {
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .badge-status.completed {
+        background-color: #e6f7f0;
+        color: #00a86b;
+    }
+
+    .badge-status.draft {
+        background-color: #fffbeb;
+        color: #b45309;
+    }
+
+    .audit-info-card {
+        background-color: #f8fafc;
+        border-radius: 12px;
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .audit-info-card .info-item {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 0;
+        text-align: center;
+    }
+
+    .audit-info-card .info-item label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #64748b;
+        margin: 0;
+        text-transform: uppercase;
+        line-height: 1.2;
+    }
+
+    .audit-info-card .info-item span {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        line-height: 1.2;
+        word-break: break-word;
+    }
+
+    .table-scroll-container {
+        flex: 1 1 auto;
+        min-height: 250px;
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: white;
+    }
+
+    .table-scroll-container th {
+        color: #475569 !important;
+        background-color: #f1f5f9 !important;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .value-display {
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .diff-negative {
+        color: #ef4444;
+        font-weight: 700;
+    }
+
+    .diff-positive {
+        color: #f59e0b;
+        font-weight: 700;
+    }
+
+    .diff-zero {
+        color: #00a86b;
+        font-weight: 700;
+    }
+
+    .reason-text {
+        color: #64748b;
+        font-style: italic;
+    }
+
+    .audit-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .btn-back {
+        background-color: var(--primary-blue);
+        color: white;
+        padding: 10px 35px;
+        border-radius: 12px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-edit {
+        background-color: white;
+        color: var(--primary-blue);
+        padding: 10px 35px;
+        border-radius: 12px;
+        font-weight: 700;
+        border: 1.5px solid var(--primary-blue);
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-title">
+        <h1>Chi tiết phiếu kiểm kê</h1>
+    </div>
+    <div class="header-status">
+        <span class="badge-status {% if audit.status == 'HOAN_THANH' %}completed{% else %}draft{% endif %}">
+            {{ audit.get_status_display }}
+        </span>
+    </div>
+</div>
+
+<div class="audit-info-card">
+    <div class="info-item">
+        <label>Mã phiếu kiểm</label>
+        <span>{{ audit.ma_phieu_kiem_ke }}</span>
+    </div>
+    <div class="info-item">
+        <label>Thời gian</label>
+        <span>{{ audit.created_at|date:"H:i d/m/Y" }}</span>
+    </div>
+    <div class="info-item">
+        <label>Người tạo</label>
+        <span>{{ audit.created_by.get_full_name|default:audit.created_by.username|default:"-" }}</span>
+    </div>
+</div>
+
+<div class="table-scroll-container">
+    <table class="data-table" style="border:none;">
+        <thead>
+            <tr style="position:sticky; top:0; z-index:10;">
+                <th class="text-center" style="width: 160px;">Mã sản phẩm</th>
+                <th class="text-left">Tên sản phẩm</th>
+                <th class="text-center">Tồn kho</th>
+                <th class="text-center">Thực tế</th>
+                <th class="text-center">Chênh lệch</th>
+                <th class="text-left">Lý do</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in audit.items.all %}
+            <tr>
+                <td class="text-center" style="font-weight:600;">{{ item.san_pham.ma_san_pham }}</td>
+                <td class="text-left">{{ item.san_pham.ten_san_pham }}</td>
+                <td class="text-center value-display">{{ item.ton_kho }}</td>
+                <td class="text-center value-display">{{ item.so_luong_thuc_te }}</td>
+                <td class="text-center {% if item.chenh_lech < 0 %}diff-negative{% elif item.chenh_lech > 0 %}diff-positive{% else %}diff-zero{% endif %}">
+                    {{ item.chenh_lech }}
+                </td>
+                <td class="text-left reason-text">{{ item.ly_do|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center" style="padding:24px;">Phiếu kiểm kê này chưa có dòng sản phẩm nào.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="audit-footer">
+    <a href="{% url 'quanlykiemke:edit' audit.ma_phieu_kiem_ke %}" class="btn-edit"><i class="fas fa-pen"></i> Chỉnh sửa</a>
+    <a href="{% url 'quanlykiemke:index' %}" class="btn-back">Quay lại</a>
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+
+{% extends 'trangchu/base.html' %}
+
+{% block title %}Quản lý Phiếu kiểm kê - Sơn Alex{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-content,
+    .content-container {
+        height: calc(100vh - 80px) !important;
+        overflow: hidden !important;
+    }
+
+    .table-card {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden !important;
+        border-radius: 16px;
+    }
+
+    .table-scroll-body {
+        flex: 1;
+        overflow-y: auto !important;
+    }
+
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 110px;
+    }
+
+    .status-active {
+        background: #ecfdf5;
+        color: #059669;
+    }
+
+    .status-warning {
+        background: #fffbeb;
+        color: #b45309;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+    <div class="header-title">
+        <h1 style="font-size:1.5rem; font-weight:800; color:var(--btn-primary); margin:0;">Quản lý kiểm kê</h1>
+        <p style="color:var(--text-secondary); margin:5px 0 0 0; font-size:0.85rem;">Danh sách phiếu kiểm kê được lấy trực tiếp từ cơ sở dữ liệu.</p>
+    </div>
+    <a href="{% url 'quanlykiemke:create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> TẠO PHIẾU KIỂM KÊ
+    </a>
+</div>
+
+<div class="filter-section card">
+    <form method="GET" class="filter-grid" style="display:flex; gap:20px; align-items:flex-end;">
+        <div class="filter-group" style="flex:2;">
+            <label>Tìm kiếm phiếu kiểm kê</label>
+            <input type="text" name="q" class="form-control" placeholder="Nhập mã phiếu kiểm kê..." value="{{ search_values.q }}">
+        </div>
+        <div class="filter-group" style="flex:1;">
+            <label>Trạng thái</label>
+            <select name="status" class="form-control">
+                <option value="">Tất cả trạng thái</option>
+                <option value="HOAN_THANH" {% if search_values.status == 'HOAN_THANH' %}selected{% endif %}>Hoàn thành</option>
+                <option value="BAN_NHAP" {% if search_values.status == 'BAN_NHAP' %}selected{% endif %}>Lưu tạm</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            TÌM KIẾM <i class="fas fa-search"></i>
+        </button>
+    </form>
+</div>
+
+<div class="table-card">
+    <div class="table-scroll-body">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="text-left" style="width: 80px;">STT</th>
+                    <th class="text-left">Mã phiếu kiểm</th>
+                    <th class="text-left">Thời gian tạo</th>
+                    <th class="text-left">Người tạo</th>
+                    <th class="text-left">Trạng thái</th>
+                    <th class="text-left" style="width: 140px;">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for audit in audits %}
+                <tr>
+                    <td class="text-left">{{ forloop.counter0|add:audits.start_index }}</td>
+                    <td class="text-left" style="font-weight:600; color:var(--btn-primary);">{{ audit.ma_phieu_kiem_ke }}</td>
+                    <td class="text-left">{{ audit.created_at|date:"H:i d/m/Y" }}</td>
+                    <td class="text-left">{{ audit.created_by.get_full_name|default:audit.created_by.username|default:"-" }}</td>
+                    <td class="text-left">
+                        <span class="status-badge {% if audit.status == 'HOAN_THANH' %}status-active{% else %}status-warning{% endif %}">
+                            {{ audit.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="text-left">
+                        <div class="action-icons-group" style="justify-content:flex-start;">
+                            <a href="{% url 'quanlykiemke:view' audit.ma_phieu_kiem_ke %}" class="action-btn btn-view" title="Xem chi tiết">
+                                <i class="far fa-eye"></i>
+                            </a>
+                            <a href="{% url 'quanlykiemke:edit' audit.ma_phieu_kiem_ke %}" class="action-btn btn-edit" title="Sửa">
+                                <i class="fas fa-pen"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center" style="padding:24px;">Chưa có phiếu kiểm kê nào trong cơ sở dữ liệu.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-container">
+        <div class="pagination-info">
+            {% if audits.paginator.count %}
+                Hiển thị {{ audits.start_index }}-{{ audits.end_index }} trên tổng số {{ audits.paginator.count }} phiếu kiểm kê
+            {% else %}
+                Chưa có dữ liệu phiếu kiểm kê
+            {% endif %}
+        </div>
+        <div class="pagination-links">
+            {% if audits.has_previous %}
+                <a href="?page={{ audits.previous_page_number }}&q={{ search_values.q }}&status={{ search_values.status }}" class="page-btn"><i class="fas fa-chevron-left"></i></a>
+            {% endif %}
+
+            {% for i in audits.paginator.page_range %}
+                {% if audits.number == i %}
+                    <a href="#" class="page-btn active">{{ i }}</a>
+                {% elif i > audits.number|add:'-3' and i < audits.number|add:'3' %}
+                    <a href="?page={{ i }}&q={{ search_values.q }}&status={{ search_values.status }}" class="page-btn">{{ i }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if audits.has_next %}
+                <a href="?page={{ audits.next_page_number }}&q={{ search_values.q }}&status={{ search_values.status }}" class="page-btn"><i class="fas fa-chevron-right"></i></a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

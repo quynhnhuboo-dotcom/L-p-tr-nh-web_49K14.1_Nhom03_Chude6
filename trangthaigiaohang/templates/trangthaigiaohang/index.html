@@ -1,0 +1,428 @@
+{% extends 'trangchu/base.html' %}
+
+{% block title %}Trạng thái giao hàng - Sơn Alex{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Fit screen fix */
+    .dashboard-content,
+    .content-container {
+        height: calc(100vh - 80px) !important;
+        overflow: hidden !important;
+    }
+
+    .table-card {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden !important;
+    }
+
+    .table-scroll-body {
+        flex: 1;
+        overflow-y: hidden !important;
+    }
+
+    /* Modal UI Improvements */
+    .modal-form-group {
+        margin-bottom: 22px;
+    }
+
+    .modal-form-group label {
+        display: block;
+        margin-bottom: 12px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+    }
+
+    /* Force override dashboard.css padding: 0 !important */
+    .modal-content {
+        padding: 50px 60px !important;
+        max-width: 900px !important;
+    }
+
+
+    .modal-input-wrapper input,
+    .modal-input-wrapper select {
+        transition: all 0.2s ease;
+    }
+
+    .modal-input-wrapper input:focus,
+    .modal-input-wrapper select:focus {
+        border-color: var(--primary-blue) !important;
+        box-shadow: 0 0 0 4px rgba(27, 38, 104, 0.05);
+    }
+
+    /* Status Select Styling */
+    #statusSelect {
+        background-color: #ffffff !important;
+        color: #1e293b !important;
+        border: 1.5px solid #e2e8f0 !important;
+        padding-right: 40px !important;
+    }
+
+    #statusSelect option {
+        padding: 10px;
+        background-color: #ffffff;
+        color: #1e293b;
+    }
+
+    /* Custom colored borders based on status */
+    #statusSelect.status-shipping {
+        border-left: 5px solid #ffb800 !important;
+    }
+
+    #statusSelect.status-exported {
+        border-left: 5px solid #0369a1 !important;
+    }
+
+    #statusSelect.status-delivered {
+        border-left: 5px solid #10b981 !important;
+    }
+
+    #statusSelect.status-cancelled {
+        border-left: 5px solid #ef4444 !important;
+    }
+
+    #statusSelect.status-returned {
+        border-left: 5px solid #a855f7 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+    <div class="header-title">
+        <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--btn-primary); margin: 0;">Trạng thái giao hàng</h1>
+        <p style="color: var(--text-secondary); margin: 5px 0 0 0; font-size: 0.85rem;">Theo dõi và cập nhật tình trạng vận chuyển đơn hàng.</p>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="filter-section card">
+    <form method="GET" class="filter-grid" style="display: flex; gap: 20px; align-items: flex-end;">
+        <div class="filter-group" style="flex: 1;">
+            <label style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">Mã đơn hàng</label>
+            <input type="text" name="q" class="form-control" placeholder="Nhập mã đơn..." value="{{ request.GET.q }}">
+        </div>
+        <div class="filter-group" style="flex: 1;">
+            <label style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">Người nhận</label>
+            <input type="text" name="receiver" class="form-control" placeholder="Nhập tên người nhận...">
+        </div>
+        <div class="filter-group" style="flex: 1;">
+            <label style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">Tình trạng</label>
+            <select name="status" class="form-control">
+                <option value="">Tất cả</option>
+                <option>Đang giao hàng</option>
+                <option>Đã xuất</option>
+                <option>Đã giao hàng</option>
+                <option>Hủy</option>
+                <option>Hoàn hàng</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            TÌM KIẾM <i class="fas fa-search"></i>
+        </button>
+    </form>
+</div>
+
+<!-- Table Section -->
+<div class="table-card">
+    <div class="table-scroll-body">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="text-left" style="width: 60px;">STT</th>
+                    <th class="text-left" style="width: 120px;">MÃ ĐƠN</th>
+                    <th class="text-left">NGƯỜI NHẬN</th>
+                    <th class="text-left" style="width: 150px;">GIÁ TRỊ</th>
+                    <th class="text-left" style="width: 150px;">TÌNH TRẠNG</th>
+                    <th class="text-left" style="width: 100px;">THAO TÁC</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="text-left">1</td>
+                    <td class="text-left" style="font-weight: 600; color: var(--btn-primary);">DH000842</td>
+                    <td class="text-left">Nguyễn Văn A</td>
+                    <td class="text-left" style="font-weight: 700;">50.000.000 đ</td>
+                    <td class="text-left">
+                        <span class="status-badge status-active">Đang giao hàng</span>
+                    </td>
+                    <td class="text-left">
+                        <div class="action-icons-group">
+                            <i class="fas fa-eye action-icon icon-view" onclick="openModal('updateStatusModal')"></i>
+                            <i class="fas fa-pen action-icon icon-edit" onclick="openModal('updateStatusModal')"></i>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-center">2</td>
+                    <td class="text-center">DH000841</td>
+                    <td class="text-left">Nguyễn Văn B</td>
+                    <td class="text-right">50.000.000</td>
+                    <td class="text-center">
+                        <span class="badge badge-exported">Đã xuất</span>
+                {% for i in "234567"|make_list %}
+                <tr>
+                    <td class="text-left">{{ i }}</td>
+                    <td class="text-left" style="font-weight: 600; color: var(--btn-primary);">DH00084{{ i }}</td>
+                    <td class="text-left">Khách hàng {{ i }}</td>
+                    <td class="text-left" style="font-weight: 700;">25.000.000 đ</td>
+                    <td class="text-left">
+                        <span class="status-badge status-active">Đang giao hàng</span>
+                    </td>
+                    <td class="text-left">
+                        <div class="action-icons-group">
+                            <i class="fas fa-eye action-icon icon-view" onclick="openModal('updateStatusModal')"></i>
+                            <i class="fas fa-pen action-icon icon-edit" onclick="openModal('updateStatusModal')"></i>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div> <!-- /.table-scroll-body -->
+
+    <!-- Pagination Footer - HÌNH 3 -->
+    <div class="pagination-container">
+        <div class="pagination-info">
+            Hiển thị 1-7 trên tổng số 42 đơn hàng
+        </div>
+        <div class="pagination-links">
+            <a href="#" class="page-btn"><i class="fas fa-chevron-left"></i></a>
+            <a href="#" class="page-btn active">1</a>
+            <a href="#" class="page-btn">2</a>
+            <a href="#" class="page-btn">3</a>
+            <a href="#" class="page-btn"><i class="fas fa-chevron-right"></i></a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Cập nhật trạng thái đơn hàng -->
+<div class="modal-overlay" id="updateStatusModal">
+    <div class="modal-content">
+        <div class="modal-header" style="margin-bottom: 35px;">
+            <h2 style="font-weight: 700; font-size: 1.6rem; color: var(--primary-blue);">Cập nhật trạng thái đơn hàng
+            </h2>
+            <button class="close-modal">&times;</button>
+        </div>
+        <form>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-bottom: 40px;">
+                <!-- Left Column -->
+                <div>
+                    <div class="modal-form-group">
+                        <label>Mã đơn</label>
+                        <div class="modal-input-wrapper"><input type="text" id="modalOrderId" value="DH000842" readonly
+                                style="background-color: #f8fafc; border-radius: 12px; border: 1.5px solid #e2e8f0; padding: 12px 15px; width: 100%;">
+                        </div>
+                    </div>
+                    <div class="modal-form-group">
+                        <label>Người nhận</label>
+                        <div class="modal-input-wrapper"><input type="text" id="modalReceiver" value="Nguyễn Văn A"
+                                style="border-radius: 12px; border: 1.5px solid #e2e8f0; padding: 12px 15px; width: 100%;">
+                        </div>
+                    </div>
+                    <div class="modal-form-group">
+                        <label>Giá trị</label>
+                        <div class="modal-input-wrapper"><input type="text" id="modalValue" value="50.000.000"
+                                style="border-radius: 12px; border: 1.5px solid #e2e8f0; padding: 12px 15px; width: 100%;">
+                        </div>
+                    </div>
+                </div>
+                <!-- Right Column -->
+                <div>
+                    <div class="modal-form-group">
+                        <label>Thời gian</label>
+                        <div class="modal-input-wrapper"><input type="text" id="modalTime" value="13/11/2026 15:30"
+                                style="border-radius: 12px; border: 1.5px solid #e2e8f0; padding: 12px 15px; width: 100%;">
+                        </div>
+                    </div>
+
+                    <div class="modal-form-group">
+                        <label>Tình trạng</label>
+                        <div class="modal-input-wrapper" style="position: relative;">
+                            <select id="statusSelect" class="status-shipping"
+                                style="background-color: white; color: #1e293b; font-weight: 700; border: 1.5px solid #e2e8f0; cursor: pointer; border-radius: 12px; padding: 12px 20px; width: 100%; appearance: none; -webkit-appearance: none;">
+                                <option value="shipping" selected>Đang giao hàng</option>
+                                <option value="exported">Đã xuất</option>
+                                <option value="delivered">Đã giao hàng</option>
+                                <option value="cancelled">Hủy đơn</option>
+                                <option value="returned">Hoàn hàng</option>
+                            </select>
+                            <i class="fas fa-chevron-down"
+                                style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none; font-size: 0.8rem;"></i>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 10px;">
+                <button type="button" class="btn btn-secondary close-modal">HỦY</button>
+                <button type="button" id="saveStatusBtn" class="btn btn-primary" style="padding: 10px 40px;">CẬP NHẬT</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+<script>
+    const modal = document.getElementById('updateStatusModal');
+    const statusSelect = document.getElementById('statusSelect');
+    const closeBtns = document.querySelectorAll('.close-modal');
+    const canUpdateDeliveryStatus = {{ can_update_delivery_status|yesno:"true,false" }};
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (canUpdateDeliveryStatus) return;
+
+        document.querySelectorAll('.icon-edit').forEach((icon) => {
+            icon.style.display = 'none';
+        });
+
+        ['modalOrderId', 'modalReceiver', 'modalValue', 'modalTime'].forEach((fieldId) => {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.readOnly = true;
+            }
+        });
+
+        if (statusSelect) {
+            statusSelect.disabled = true;
+            statusSelect.style.cursor = 'not-allowed';
+            statusSelect.style.opacity = '0.7';
+        }
+
+        const saveBtn = document.getElementById('saveStatusBtn');
+        if (saveBtn) {
+            saveBtn.style.display = 'none';
+        }
+    });
+
+    // Theo dõi lịch sử trạng thái đã dùng
+    let orderHistory = {};
+
+    // Định nghĩa hàm openModal chuẩn
+    window.openModal = function (modalId, btnElement) {
+        const targetModal = document.getElementById(modalId);
+        if (!targetModal) return;
+
+        targetModal.classList.add('active');
+
+        // Nếu là nút sửa và có truyền element, thực hiện logic khóa trạng thái và cập nhật dữ liệu
+        if (btnElement && statusSelect) {
+            const row = btnElement.closest('tr');
+            if (row) {
+                const cells = row.querySelectorAll('td');
+                const orderId = cells[1] ? cells[1].innerText.trim() : 'unknown';
+                const receiver = cells[2] ? cells[2].innerText.trim() : '';
+                const value = cells[3] ? cells[3].innerText.trim() : '';
+                const badge = row.querySelector('.badge');
+
+                // Cập nhật các ô nhập liệu trong Modal
+                if (document.getElementById('modalOrderId')) document.getElementById('modalOrderId').value = orderId;
+                if (document.getElementById('modalReceiver')) document.getElementById('modalReceiver').value = receiver;
+                if (document.getElementById('modalValue')) document.getElementById('modalValue').value = value;
+                // Thời gian giả lập lấy ngày hiện tại nếu không có cột thời gian trong bảng
+                if (document.getElementById('modalTime')) document.getElementById('modalTime').value = new Date().toLocaleString('vi-VN');
+
+                if (badge) {
+                    const currentStatusText = badge.innerText.trim();
+                    const statusMap = {
+                        'Đang giao hàng': 'shipping',
+                        'Đã xuất': 'exported',
+                        'Đã giao hàng': 'delivered',
+                        'Hủy': 'cancelled',
+                        'Hủy đơn': 'cancelled',
+                        'Hoàn hàng': 'returned'
+                    };
+                    const currentVal = statusMap[currentStatusText];
+
+                    if (!orderHistory[orderId]) orderHistory[orderId] = new Set();
+                    if (currentVal) orderHistory[orderId].add(currentVal);
+
+                    // Ẩn triệt để các trạng thái đã dùng
+                    Array.from(statusSelect.options).forEach(opt => {
+                        const isUsed = orderHistory[orderId].has(opt.value);
+                        opt.hidden = isUsed;
+                        opt.disabled = isUsed;
+                        opt.style.display = isUsed ? 'none' : 'block';
+                    });
+
+                    // Chọn option đầu tiên còn khả dụng
+                    const available = Array.from(statusSelect.options).find(opt => !opt.disabled);
+                    if (available) {
+                        statusSelect.value = available.value;
+                        statusSelect.dispatchEvent(new Event('change'));
+                    }
+                }
+            }
+        }
+    };
+
+    closeBtns.forEach(btn => {
+        btn.onclick = () => modal.classList.remove('active');
+    });
+
+    window.onclick = (e) => {
+        if (e.target == modal) modal.classList.remove('active');
+    };
+
+    const saveBtn = document.getElementById('saveStatusBtn');
+
+    if (saveBtn) {
+        saveBtn.onclick = function () {
+            const orderId = document.getElementById('modalOrderId').value;
+            const newStatusVal = statusSelect.value;
+            const newStatusText = statusSelect.options[statusSelect.selectedIndex].text;
+
+            // Tìm dòng trong bảng để cập nhật
+            const rows = document.querySelectorAll('.data-table tbody tr');
+            let targetRow = null;
+
+            rows.forEach(row => {
+                if (row.cells[1].innerText.trim() === orderId) {
+                    targetRow = row;
+                }
+            });
+
+            if (targetRow) {
+                const badge = targetRow.querySelector('.badge');
+                if (badge) {
+                    // Cập nhật text
+                    badge.innerText = newStatusText;
+
+                    // Cập nhật class màu sắc
+                    badge.className = 'badge badge-' + newStatusVal;
+
+                    // Thêm hiệu ứng highlight nhẹ để người dùng biết đã cập nhật
+                    targetRow.style.backgroundColor = '#f0fdf4';
+                    setTimeout(() => {
+                        targetRow.style.backgroundColor = '';
+                    }, 1000);
+                }
+
+                // Cập nhật thông tin khác nếu cần (Người nhận, Giá trị)
+                const receiverInput = document.getElementById('modalReceiver').value;
+                const valueInput = document.getElementById('modalValue').value;
+                if (targetRow.cells[2]) targetRow.cells[2].innerText = receiverInput;
+                if (targetRow.cells[3]) targetRow.cells[3].innerText = valueInput;
+            }
+
+            // Đóng modal
+            modal.classList.remove('active');
+
+            // Thông báo thành công (tùy chọn)
+            console.log('Đã cập nhật đơn hàng ' + orderId + ' sang trạng thái ' + newStatusText);
+        };
+    }
+
+
+
+</script>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends 'trangchu/base.html' %}
+{% load static %}
+
+{% block title %}Cảnh báo Hạn sử dụng - Sơn Alex{% endblock %}
+
+{% block extra_css %}
+<style>
+    .expiry-container {
+        padding: 0;
+    }
+
+    .prod-name {
+        font-weight: 600;
+        color: #1e293b;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .prod-sub {
+        font-size: 0.75rem;
+        color: #94a3b8;
+    }
+
+    .batch-code {
+        color: #64748b;
+        font-family: monospace;
+        font-weight: 500;
+    }
+
+    .days-remaining {
+        font-weight: 700;
+    }
+
+    .days-urgent {
+        color: #ef4444;
+    }
+
+    .days-warning {
+        color: #f59e0b;
+    }
+
+    .days-safe {
+        color: #10b981;
+    }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .status-safe {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-warning {
+        background: #fef9c3;
+        color: #854d0e;
+    }
+
+    .status-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="expiry-container">
+    <div class="page-header"
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h1 class="page-title" style="font-size: 1.5rem; font-weight: 800; color: var(--btn-primary); margin: 0;">Cảnh
+            báo Hạn sử dụng</h1>
+        <div class="header-actions">
+            <a href="{% url 'quanlysanpham:caidatcanhbao' %}" class="btn btn-secondary">
+                <i class="fas fa-cog"></i> CÀI ĐẶT CẢNH BÁO
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-section card"
+        style="display: flex; align-items: flex-end; gap: 30px; padding: 20px; margin-bottom: 25px;">
+        <div class="filter-group" style="flex: 0 0 250px;">
+            <label
+                style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px;">Sắp
+                xếp theo độ khẩn cấp</label>
+            <select class="form-control">
+                <option>Khẩn cấp nhất (≤ 7 ngày)</option>
+                <option>Cần chú ý (≤ 30 ngày)</option>
+                <option>Đã hết hạn</option>
+            </select>
+        </div>
+
+        <div class="filter-group" style="flex: 1;">
+            <label
+                style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px;">Tìm
+                kiếm</label>
+            <input type="text" class="form-control" placeholder="Tìm theo tên hoặc số lô...">
+        </div>
+
+        <button class="btn btn-primary">
+            TÌM KIẾM <i class="fas fa-search"></i>
+        </button>
+    </div>
+
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="text-left">Tên sản phẩm</th>
+                    <th class="text-left">Số lô (Batch)</th>
+                    <th class="text-left">Ngày sản xuất</th>
+                    <th class="text-left">Hạn sử dụng</th>
+                    <th class="text-left">Tồn kho lô này</th>
+                    <th class="text-left">Ngày còn lại</th>
+                    <th class="text-left">Tình trạng</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for data in expiry_data %}
+                <tr>
+                    <td class="text-left">
+                        <span class="prod-name">{{ data.item.san_pham.ten_san_pham }}</span>
+                        <span class="prod-sub">{{ data.item.san_pham.loai_son.ten_loai }}</span>
+                    </td>
+                    <td class="text-left"><span class="batch-code">{{ data.item.ma_lo_san_xuat }}</span></td>
+                    <td class="text-left">{{ data.item.ngay_san_xuat|date:"d/m/Y"|default:"-" }}</td>
+                    <td class="text-left"
+                        style="{% if data.days_left < 0 %}color: #ef4444; font-weight: 700;{% endif %}">
+                        {{ data.item.han_su_dung|date:"d/m/Y" }}
+                    </td>
+                    <td class="text-left" style="font-weight: 700;">{{ data.item.so_luong_thuc_nhan }} <span
+                            style="font-weight: normal; font-size: 0.8rem; color: #64748b;">{{
+                            data.item.san_pham.don_vi_tinh.ten_dvt }}</span></td>
+                    <td class="text-left">
+                        {% if data.days_left < 0 %} <span class="days-remaining days-urgent">Đã hết hạn</span>
+                            {% else %}
+                            <span
+                                class="days-remaining {% if data.days_left <= 7 %}days-urgent{% elif data.days_left <= 30 %}days-warning{% else %}days-safe{% endif %}">
+                                {{ data.days_left }} Ngày
+                            </span>
+                            {% endif %}
+                    </td>
+                    <td class="text-left">
+                        <span class="status-badge {{ data.status_class }}">
+                            {{ data.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px; color: #94a3b8;">
+                        Không có dữ liệu cảnh báo hạn sử dụng.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.querySelector('.filter-group input[type="text"]');
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                const query = this.value.toLowerCase().trim();
+                const rows = document.querySelectorAll('.data-table tbody tr');
+
+                rows.forEach(row => {
+                    // Check if it's the "no data" row
+                    if (row.querySelector('td[colspan]')) return;
+
+                    const nameCell = row.children[0] ? row.children[0].textContent.toLowerCase() : '';
+                    const batchCell = row.children[1] ? row.children[1].textContent.toLowerCase() : '';
+
+                    if (nameCell.includes(query) || batchCell.includes(query)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

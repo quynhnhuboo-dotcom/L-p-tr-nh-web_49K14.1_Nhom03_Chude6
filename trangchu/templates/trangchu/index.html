@@ -1,0 +1,423 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sơn Alex - Tra cứu hành trình vận đơn</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1C2B4B;
+            --secondary: #345DA7;
+            --danger: #ef4444;
+            --white: #ffffff;
+            --bg-light: #f8fafc;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Prevent scrolling for full screen effect */
+        html, body {
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--white);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container-fluid {
+            padding: 0 40px;
+            width: 100%;
+        }
+
+        /* Slim Header with Login at far right */
+        .site-header {
+            background-color: var(--primary);
+            padding: 12px 0;
+            z-index: 100;
+        }
+
+        .header-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-logo {
+            color: white;
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            text-decoration: none;
+        }
+
+        .login-btn-right {
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            padding: 8px 22px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .login-btn-right:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* Search & Hotline - Separated to sides */
+        .search-area-refined {
+            background: var(--white);
+            padding: 25px 0;
+            border-bottom: 1px solid #f1f5f9;
+            z-index: 90;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Prominent Search Box */
+        .prominent-search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            max-width: 650px;
+        }
+
+        .search-input-group {
+            position: relative;
+            flex: 1;
+        }
+
+        .search-input-group i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary);
+        }
+
+        .search-input-group input {
+            width: 100%;
+            padding: 15px 15px 15px 50px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .search-input-group input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 4px 15px rgba(52, 93, 167, 0.1);
+        }
+
+        .btn-track-submit {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-track-submit:hover {
+            background: var(--secondary);
+            transform: scale(1.02);
+        }
+
+        .hotline-btn-side {
+            background-color: var(--danger);
+            color: white;
+            padding: 15px 28px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+            transition: all 0.3s;
+            position: relative;
+            animation: hotline-pulse 2s infinite;
+        }
+
+        .hotline-btn-side i {
+            animation: phone-ring 1.5s infinite ease-in-out;
+        }
+
+        .hotline-btn-side:hover {
+            background-color: #dc2626;
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.6);
+        }
+
+        @keyframes hotline-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        @keyframes phone-ring {
+            0%, 100% { transform: rotate(0); }
+            10%, 30%, 50% { transform: rotate(-20deg); }
+            20%, 40%, 60% { transform: rotate(20deg); }
+            70% { transform: rotate(0); }
+        }
+
+        /* Banner - Fills remaining space */
+        .banner-container {
+            flex: 1;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .banner-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Sophisticated Results Overlay */
+        .overlay-results {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(248, 250, 252, 0.99);
+            z-index: 1000;
+            display: none;
+            padding: 50px 0;
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .btn-close-overlay {
+            position: absolute;
+            top: 25px;
+            right: 50px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: color 0.2s;
+        }
+
+        .btn-close-overlay:hover { color: var(--danger); }
+
+        .results-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 40px;
+            padding: 0 20px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.03);
+        }
+
+        .info-card h3 { font-size: 1.2rem; margin-bottom: 30px; color: var(--primary); font-weight: 800; border-bottom: 2px solid var(--bg-light); padding-bottom: 15px; }
+        .data-row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #f8fafc; }
+        .data-row:last-child { border-bottom: none; }
+        .data-label { color: #64748b; font-weight: 600; font-size: 0.95rem; }
+        .data-val { font-weight: 700; color: #1e293b; }
+
+        /* Timeline UI */
+        .timeline-ui { border-left: 3px solid #e2e8f0; padding-left: 25px; margin-left: 10px; }
+        .timeline-step { position: relative; margin-bottom: 35px; }
+        .timeline-step::before { content: ''; position: absolute; left: -34px; top: 4px; width: 15px; height: 15px; background: white; border: 3px solid #cbd5e1; border-radius: 50%; z-index: 2; }
+        .timeline-step.active::before { background: #10b981; border-color: #d1fae5; box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.1); }
+        .step-header { display: flex; justify-content: space-between; align-items: center; }
+        .step-title { font-weight: 800; color: #a03020; font-size: 1.1rem; }
+        .step-date { color: #64748b; font-size: 0.9rem; font-weight: 500; }
+
+        /* Fixed Footer */
+        .site-footer-slim {
+            background-color: var(--secondary);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 15px 0;
+            font-size: 0.8rem;
+            z-index: 100;
+        }
+
+        .footer-wrap-slim {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-item { display: flex; align-items: center; gap: 8px; }
+        .footer-item a { color: white; text-decoration: none; font-weight: 500; }
+
+        #toastError {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #b91c1c;
+            color: white;
+            padding: 12px 35px;
+            border-radius: 50px;
+            z-index: 3000;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            font-weight: 800;
+            display: none;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(-50%); }
+            25% { transform: translateX(-55%); }
+            75% { transform: translateX(-45%); }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container-fluid header-wrap">
+            <a href="/" class="brand-logo">SƠN ALEX - MANAGEMENT SYSTEM</a>
+            <a href="{% url 'trangchu:login' %}" class="login-btn-right">Đăng nhập hệ thống <i class="fas fa-chevron-right"></i></a>
+        </div>
+    </header>
+
+    <div class="search-area-refined">
+        <div class="container-fluid flex-between">
+            <div class="prominent-search">
+                <div class="search-input-group">
+                    <i class="fas fa-barcode"></i>
+                    <input type="text" id="billInput" placeholder="Nhập mã vận đơn của bạn để tra cứu hành trình...">
+                </div>
+                <button class="btn-track-submit" onclick="performTrack()">TRA CỨU</button>
+            </div>
+            <a href="tel:1900988967" class="hotline-btn-side">
+                <i class="fas fa-phone-alt"></i> 1900 98 89 67
+            </a>
+        </div>
+    </div>
+
+    <main class="banner-container">
+        <img src="https://alex.com.vn/FileUpload/Images/bannerweb_1.jpg" alt="Sơn Alex">
+        
+        <!-- Results Overlay -->
+        <div id="resultsOverlay" class="overlay-results">
+            <div class="btn-close-overlay" onclick="hideResults()"><i class="fas fa-times-circle"></i></div>
+            <div class="results-inner">
+                <div class="info-card">
+                    <h3>CHI TIẾT VẬN ĐƠN</h3>
+                    <div class="data-row"><span class="data-label">Mã vận đơn:</span><span class="data-val" id="resId"></span></div>
+                    <div class="data-row"><span class="data-label">Người nhận hàng:</span><span class="data-val" id="resName"></span></div>
+                    <div class="data-row"><span class="data-label">Trạng thái hiện tại:</span><span class="data-val" id="resStatus" style="color: #10b981;"></span></div>
+                    <div class="data-row"><span class="data-label">Ngày tạo phiếu:</span><span class="data-val" id="resDate"></span></div>
+                    <div class="data-row"><span class="data-label">Dự kiến giao:</span><span class="data-val" id="resExpect"></span></div>
+                </div>
+                <div class="info-card">
+                    <h3>HÀNH TRÌNH DI CHUYỂN</h3>
+                    <div class="timeline-ui" id="resTimeline"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="toastError"><i class="fas fa-exclamation-circle"></i> MÃ VẬN ĐƠN KHÔNG HỢP LỆ!</div>
+    </main>
+
+    <footer class="site-footer-slim">
+        <div class="container-fluid footer-wrap-slim">
+            <div class="footer-item"><i class="fas fa-map-marker-alt"></i> Chợ An Lỗ, Phong Thái, TP Huế</div>
+            <div class="footer-item"><i class="fas fa-globe"></i> <a href="https://alex.com.vn">https://alex.com.vn</a></div>
+            <div class="footer-item"><i class="fas fa-envelope"></i> lienhe@alex.com.vn</div>
+            <div>&copy; 2026 Sơn Alex - Quality from Heart</div>
+        </div>
+    </footer>
+
+    <script>
+        const mockData = {
+            "0324135564": {
+                id: "0324135564",
+                name: "Nguyễn Văn B - Phong Thái",
+                status: "Đang giao hàng",
+                date: "28/04/2026",
+                expect: "30/04/2026",
+                timeline: [
+                    { name: "Đang giao hàng tận nơi", time: "29/04/2026 10:00", active: true },
+                    { name: "Đã rời trung tâm khai thác Huế", time: "28/04/2026 16:30", active: false },
+                    { name: "Đã tiếp nhận yêu cầu gửi hàng", time: "28/04/2026 14:00", active: false }
+                ]
+            }
+        };
+
+        const input = document.getElementById('billInput');
+        const overlay = document.getElementById('resultsOverlay');
+        const toast = document.getElementById('toastError');
+
+        function performTrack() {
+            const val = input.value.trim();
+            if (mockData[val]) {
+                toast.style.display = 'none';
+                overlay.style.display = 'block';
+                const d = mockData[val];
+                document.getElementById('resId').innerText = d.id;
+                document.getElementById('resName').innerText = d.name;
+                document.getElementById('resStatus').innerText = d.status;
+                document.getElementById('resDate').innerText = d.date;
+                document.getElementById('resExpect').innerText = d.expect;
+
+                const tHtml = d.timeline.map(item => `
+                    <div class="timeline-step ${item.active ? 'active' : ''}">
+                        <div class="step-header">
+                            <span class="step-title">${item.name}</span>
+                            <span class="step-date">${item.time}</span>
+                        </div>
+                    </div>
+                `).join('');
+                document.getElementById('resTimeline').innerHTML = tHtml;
+            } else {
+                overlay.style.display = 'none';
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 3000);
+            }
+        }
+
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') performTrack();
+        });
+
+        function hideResults() {
+            overlay.style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>

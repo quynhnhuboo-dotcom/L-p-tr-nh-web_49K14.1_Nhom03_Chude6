@@ -1,0 +1,158 @@
+{% extends 'trangchu/base.html' %}
+{% load static %}
+
+{% block title %}Đơn đặt hàng khách hàng - Sơn Alex{% endblock %}
+
+{% block extra_css %}
+<style>
+    .order-container {
+        padding: 20px 0;
+    }
+
+    /* Action Icons */
+    .action-btns {
+        display: flex;
+        justify-content: flex-start;
+        gap: 15px;
+    }
+
+    .action-icon {
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: transform 0.1s;
+    }
+
+    .action-icon:hover { transform: scale(1.1); }
+    .icon-view { color: var(--text-secondary); }
+    .icon-edit { color: var(--btn-primary); }
+    .icon-delete { color: var(--btn-danger); }
+    .icon-export { color: var(--btn-success); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="order-container">
+    <!-- Filter Bar -->
+    <div class="filter-section card">
+        <form method="GET" class="filter-grid">
+            <div class="filter-group">
+                <label>Mã đơn</label>
+                <input type="text" name="q" class="form-control" placeholder="..." value="{{ request.GET.q }}">
+            </div>
+            <div class="filter-group">
+                <label>Trạng thái</label>
+                <select name="status" class="form-control">
+                    <option value="">Tất cả</option>
+                    <option value="CHO_XU_LY" {% if request.GET.status == 'CHO_XU_LY' %}selected{% endif %}>Chờ xử lý</option>
+                    <option value="DA_XUAT_1_PHAN" {% if request.GET.status == 'DA_XUAT_1_PHAN' %}selected{% endif %}>Đã xuất 1 phần</option>
+                    <option value="DA_XUAT" {% if request.GET.status == 'DA_XUAT' %}selected{% endif %}>Đã xuất</option>
+                    <option value="HUY" {% if request.GET.status == 'HUY' %}selected{% endif %}>Đã hủy</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                TÌM KIẾM <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- Action Header -->
+    <div class="action-header" style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+        <a href="{% url 'xuat_nhaphang:tao_don_hang' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> TẠO ĐƠN ĐẶT HÀNG
+        </a>
+    </div>
+
+    <!-- Table Card Container -->
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 60px;" class="text-left">STT</th>
+                    <th class="text-left">Mã đơn</th>
+                    <th class="text-left">Tên khách hàng</th>
+                    <th class="text-left">Giá trị</th>
+                    <th class="text-left">Thời gian</th>
+                    <th class="text-left">Trạng thái</th>
+                    <th style="width: 180px;" class="text-left">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td class="text-left">{{ forloop.counter }}</td>
+                    <td class="text-left font-bold text-primary">{{ item.ma_don }}</td>
+                    <td class="text-left">{{ item.ten_khach_hang }}</td>
+                    <td class="text-left font-bold">{{ item.get_total_value|floatformat:0 }}</td>
+                    <td class="text-left">{{ item.ngay_dat|date:"d/m/Y H:i" }}</td>
+                    <td class="text-left">
+                        <span class="status-badge 
+                            {% if item.trang_thai == 'CHO_XU_LY' %}status-low
+                            {% elif item.trang_thai == 'DA_XUAT_1_PHAN' %}status-active
+                            {% elif item.trang_thai == 'DA_XUAT' %}status-active
+                            {% else %}status-critical{% endif %}">
+                            {{ item.get_trang_thai_display }}
+                        </span>
+                    </td>
+                    <td class="action-btns text-left">
+                        <i class="far fa-eye action-icon icon-view"></i>
+                        <a href="{% url 'xuat_nhaphang:edit_order' item.ma_don %}">
+                            <i class="fas fa-pen action-icon icon-edit"></i>
+                        </a>
+                        <i class="fas fa-trash action-icon icon-delete"></i>
+                        <i class="fas fa-file-medical action-icon icon-export" onclick="openExportModal('{{ item.ma_don }}')"></i>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="padding: 40px; color: #94a3b8;">Chưa có dữ liệu đơn hàng.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Standard Pagination Footer -->
+        <div class="pagination-footer">
+            <div class="pagination-info">
+                Hiển thị {{ items|length }} đơn hàng
+            </div>
+            <div class="pagination-controls">
+                <div class="page-nav-icon"><i class="fas fa-chevron-left"></i></div>
+                <button class="page-btn active">1</button>
+                <div class="page-nav-icon"><i class="fas fa-chevron-right"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Selection Modal -->
+<div id="exportModal" class="export-modal-overlay">
+    <div class="export-modal">
+        <span class="export-modal-close" onclick="closeExportModal()">x</span>
+        <h3>Xuất kho toàn phần hay một phần?</h3>
+        <div class="export-modal-btns">
+            <button class="btn btn-primary" onclick="exportOrder('full')" style="min-width: 120px;">TOÀN PHẦN</button>
+            <button class="btn btn-primary" onclick="exportOrder('partial')" style="min-width: 120px;">MỘT PHẦN</button>
+            <button class="btn btn-secondary" onclick="closeExportModal()" style="min-width: 100px;">HỦY</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentOrderMaDon = '';
+
+    function openExportModal(maDon) {
+        currentOrderMaDon = maDon;
+        document.getElementById('exportModal').style.display = 'flex';
+    }
+
+    function closeExportModal() {
+        document.getElementById('exportModal').style.display = 'none';
+    }
+
+    function exportOrder(type) {
+        // Both full and partial use the same dedicated screen now, 
+        // which allows row deletion and quantity adjustment.
+        window.location.href = `/xuat-nhaphang/tao-phieu-xuat/${currentOrderMaDon}/`;
+    }
+</script>
+{% endblock %}

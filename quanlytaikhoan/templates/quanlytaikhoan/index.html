@@ -1,0 +1,362 @@
+{% extends 'trangchu/base.html' %}
+{% load static %}
+
+{% block title %}Quản lý Tài khoản - Sơn Alex{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Match Supplier Management styles exactly */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .header-title h1 {
+        font-size: 1.5rem;
+        color: var(--btn-primary);
+        margin: 0;
+        font-weight: 800;
+    }
+
+    .filter-section {
+        margin-bottom: 15px !important;
+        padding: 15px !important;
+    }
+
+    .data-table th, .data-table td {
+        padding: 8px 15px !important;
+    }
+
+    .form-control {
+        height: 38px !important;
+        padding: 8px 12px !important;
+        font-size: 0.85rem !important;
+    }
+
+    .btn-search-icon {
+        height: 38px !important;
+        width: 45px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 8px !important;
+        background: var(--blue-700) !important;
+        color: white !important;
+        border: none !important;
+        cursor: pointer !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .btn-search-icon:hover {
+        background: var(--blue-600) !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .table-card {
+        margin-bottom: 0 !important;
+        display: flex;
+        flex-direction: column;
+        border-radius: 10px 10px 0 0 !important;
+    }
+
+    .pagination-container {
+        padding: 10px 15px !important;
+        margin-top: 0 !important;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .pagination-info {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    /* Custom Ombre Badges */
+    .badge-ocean {
+        padding: 3px 12px !important;
+        border-radius: 20px !important;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        border: none !important;
+        color: white !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 90px !important;
+        text-transform: none !important;
+    }
+    
+    .badge-active-ombre {
+        background: linear-gradient(135deg, #4BB4DE 0%, #345DA7 100%) !important;
+        box-shadow: 0 2px 4px rgba(52, 93, 167, 0.2);
+    }
+    
+    .badge-inactive-ombre {
+        background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%) !important;
+        box-shadow: 0 2px 4px rgba(100, 116, 139, 0.2);
+    }
+
+    .role-badge {
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-title">
+        <h1>Quản lý Tài khoản</h1>
+        <p>Hệ thống quản lý thông tin tài khoản và phân quyền nhân viên.</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-primary" id="openAddModal" style="color: white !important;">
+            <i class="fas fa-user-plus"></i> THÊM TÀI KHOẢN
+        </button>
+    </div>
+</div>
+
+<!-- Search Form -->
+<div class="filter-section card">
+    <form method="GET" action="{% url 'quanlytaikhoan:index' %}" class="filter-grid" style="display: flex; gap: 12px; align-items: flex-end;">
+        <div class="filter-group" style="flex: 0.7;">
+            <label>Mã ND</label>
+            <input type="text" name="ma_nd" class="form-control" value="{{ search_values.ma_nd }}" placeholder="Mã...">
+        </div>
+        <div class="filter-group" style="flex: 1.2;">
+            <label>Tên đăng nhập</label>
+            <input type="text" name="username" class="form-control" value="{{ search_values.username }}" placeholder="Username...">
+        </div>
+        <div class="filter-group" style="flex: 1.5;">
+            <label>Họ và tên</label>
+            <input type="text" name="full_name" class="form-control" value="{{ search_values.full_name }}" placeholder="Họ tên...">
+        </div>
+        <div class="filter-group" style="flex: 1.2;">
+            <label>Vai trò</label>
+            <select name="role" class="form-control">
+                <option value="">Tất cả</option>
+                {% for group in groups %}
+                <option value="{{ group.name }}" {% if search_values.role == group.name %}selected{% endif %}>{{ group.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group" style="flex: 1;">
+            <label>Trạng thái</label>
+            <select name="status" class="form-control">
+                <option value="">Tất cả</option>
+                <option value="active" {% if search_values.status == 'active' %}selected{% endif %}>Hoạt động</option>
+                <option value="inactive" {% if search_values.status == 'inactive' %}selected{% endif %}>Tạm dừng</option>
+            </select>
+        </div>
+        <button type="submit" class="btn-search-icon" title="Tìm kiếm">
+            <i class="fas fa-search"></i>
+        </button>
+    </form>
+</div>
+
+<!-- Table -->
+<div class="table-card card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th class="text-left" style="width: 10%;">Mã ND</th>
+                <th class="text-left" style="width: 25%;">Họ và tên</th>
+                <th class="text-left" style="width: 20%;">Tên đăng nhập</th>
+                <th class="text-left" style="width: 20%;">Vai trò</th>
+                <th class="text-left" style="width: 15%;">Trạng thái</th>
+                <th class="text-left" style="width: 10%;">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td class="text-left" style="font-weight: 600; color: var(--blue-700);">U-{{ u.id|stringformat:"03d" }}</td>
+                <td class="text-left">{{ u.get_full_name|default:u.username }}</td>
+                <td class="text-left">{{ u.username }}</td>
+                <td class="text-left">
+                    {% for group in u.groups.all %}
+                        <span class="role-badge">{{ group.name }}</span>
+                    {% empty %}
+                        <span class="role-badge" style="opacity: 0.5;">Chưa phân quyền</span>
+                    {% endfor %}
+                </td>
+                <td class="text-left">
+                    {% if u.is_active %}
+                    <span class="badge-ocean badge-active-ombre">Hoạt động</span>
+                    {% else %}
+                    <span class="badge-ocean badge-inactive-ombre">Tạm dừng</span>
+                    {% endif %}
+                </td>
+                <td class="text-left">
+                    <div class="action-icons-group" style="justify-content: flex-start;">
+                        <button class="action-btn btn-edit" 
+                                onclick="openEditModal('{{ u.pk }}', '{{ u.username }}', '{{ u.first_name|escapejs }}', '{{ u.last_name|escapejs }}', '{% for g in u.groups.all %}{{ g.name }}{% endfor %}')">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <a href="{% url 'quanlytaikhoan:delete_account' u.pk %}" class="action-btn btn-delete" onclick="return confirm('Bạn có chắc chắn muốn xóa tài khoản này?')">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center" style="padding: 20px;">Không tìm thấy tài khoản nào.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+<div class="pagination-container">
+    <div class="pagination-info">
+        Hiển thị {{ users.start_index }}-{{ users.end_index }} trên tổng số {{ users.paginator.count }} tài khoản
+    </div>
+    <div class="pagination-links">
+        {% if users.has_previous %}
+            <a href="?page={{ users.previous_page_number }}&ma_nd={{ search_values.ma_nd }}&username={{ search_values.username }}&full_name={{ search_values.full_name }}&role={{ search_values.role }}&status={{ search_values.status }}&q={{ search_values.q }}" class="page-btn"><i class="fas fa-chevron-left"></i></a>
+        {% endif %}
+        
+        {% for i in users.paginator.page_range %}
+            {% if users.number == i %}
+                <a href="#" class="page-btn active">{{ i }}</a>
+            {% elif i > users.number|add:'-3' and i < users.number|add:'3' %}
+                <a href="?page={{ i }}&ma_nd={{ search_values.ma_nd }}&username={{ search_values.username }}&full_name={{ search_values.full_name }}&role={{ search_values.role }}&status={{ search_values.status }}&q={{ search_values.q }}" class="page-btn">{{ i }}</a>
+            {% endif %}
+        {% endfor %}
+        
+        {% if users.has_next %}
+            <a href="?page={{ users.next_page_number }}&ma_nd={{ search_values.ma_nd }}&username={{ search_values.username }}&full_name={{ search_values.full_name }}&role={{ search_values.role }}&status={{ search_values.status }}&q={{ search_values.q }}" class="page-btn"><i class="fas fa-chevron-right"></i></a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="addModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Thêm tài khoản mới</h2>
+            <button class="close-modal" onclick="closeModal('addModal')">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'quanlytaikhoan:add_account' %}">
+            {% csrf_token %}
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Họ và tên</label>
+                    <input type="text" name="full_name" required placeholder="Ví dụ: Nguyễn Văn Anh">
+                </div>
+                <div class="form-group">
+                    <label>Tên đăng nhập</label>
+                    <input type="text" name="username" required placeholder="Ví dụ: vananh_admin">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Mật khẩu</label>
+                        <input type="password" name="password" required placeholder="Nhập mật khẩu">
+                    </div>
+                    <div class="form-group">
+                        <label>Nhập lại mật khẩu</label>
+                        <input type="password" name="password_confirm" required placeholder="Xác nhận lại">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Vai trò</label>
+                    <select name="role">
+                        <option value="">-- Chọn vai trò --</option>
+                        {% for group in groups %}
+                        <option value="{{ group.id }}">{{ group.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addModal')">HỦY</button>
+                <button type="submit" class="btn btn-primary" style="color: white !important;">TẠO TÀI KHOẢN</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Cập nhật tài khoản</h2>
+            <button class="close-modal" onclick="closeModal('editModal')">&times;</button>
+        </div>
+        <form method="POST" id="editForm">
+            {% csrf_token %}
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Họ và tên</label>
+                    <input type="text" id="edit_full_name" readonly style="background: #f1f5f9; color: #64748b;">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Tên đăng nhập</label>
+                        <input type="text" id="edit_username" readonly style="background: #f1f5f9; color: #64748b;">
+                    </div>
+                    <div class="form-group">
+                        <label>Vai trò</label>
+                        <input type="text" id="edit_role_name" readonly style="background: #f1f5f9; color: #64748b;">
+                    </div>
+                </div>
+                <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Mật khẩu mới</label>
+                        <input type="password" name="password" required placeholder="Nhập mật khẩu mới">
+                    </div>
+                    <div class="form-group">
+                        <label>Nhập lại mật khẩu mới</label>
+                        <input type="password" name="password_confirm" required placeholder="Xác nhận lại">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('editModal')">HỦY</button>
+                <button type="submit" class="btn btn-primary" style="color: white !important;">CẬP NHẬT</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const addModal = document.getElementById('addModal');
+    const editModal = document.getElementById('editModal');
+
+    document.getElementById('openAddModal').onclick = () => addModal.classList.add('active');
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+
+    function openEditModal(pk, username, first_name, last_name, role_name) {
+        document.getElementById('edit_username').value = username;
+        document.getElementById('edit_full_name').value = first_name || last_name;
+        document.getElementById('edit_role_name').value = role_name || 'Chưa phân quyền';
+        
+        document.getElementById('editForm').action = `/accounts/edit/${pk}/`;
+        editModal.classList.add('active');
+    }
+
+    window.onclick = (event) => {
+        if (event.target == addModal) closeModal('addModal');
+        if (event.target == editModal) closeModal('editModal');
+    };
+</script>
+{% endblock %}

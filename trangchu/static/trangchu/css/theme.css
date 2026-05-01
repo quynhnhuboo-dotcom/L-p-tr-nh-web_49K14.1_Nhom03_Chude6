@@ -1,0 +1,68 @@
+:root {
+  /* Màu nền */
+  --bg-primary: #F0F4F8;
+  --bg-card: #FFFFFF;
+  --bg-sidebar: linear-gradient(180deg, #1C2B4B 0%, #345DA7 100%);
+  
+  /* Màu chữ */
+  --text-primary: #1E293B;
+  --text-secondary: #64748B;
+  --text-white: #FFFFFF;
+  --text-link: #3B8AC4;
+  
+  /* Ocean Color Palette */
+  --blue-50: #F0F9FF;
+  --blue-100: #E0F2FE;
+  --blue-500: #4BB4DE;
+  --blue-600: #3B8AC4;
+  --blue-700: #345DA7;
+  
+  /* Màu bảng */
+  --table-header-bg: #345DA7;
+  --table-header-text: #FFFFFF;
+  --table-border: #E2E8F0;
+  --table-row-hover: #F8FAFC;
+  --table-striped: #F9FAFB;
+  
+  /* Màu nút */
+  --btn-primary: #345DA7;
+  --btn-primary-hover: #3B8AC4;
+  --btn-success: #3B8AC4;
+  --btn-success-hover: #4BB4DE;
+  --btn-warning: #D97706;
+  --btn-warning-hover: #B45309;
+  --btn-danger: #BE123C;
+  --btn-danger-hover: #9F1239;
+  --btn-secondary: #EFDBCB; /* Sand color */
+  --btn-secondary-text: #5D4037;
+  --btn-secondary-hover: #E4C9B5;
+  
+  /* Quy chuẩn nút */
+  --btn-padding: 8px 16px;
+  --btn-radius: 8px;
+  --btn-font-size: 14px;
+  --btn-font-weight: 600;
+  
+  /* Trạng thái / Cảnh báo - Using Sand color for low priority */
+  --status-low-bg: #EFDBCB;
+  --status-low-text: #8D6E63;
+  --status-critical-bg: #FFE4E6;
+  --status-critical-text: #BE123C;
+  --status-normal-bg: #E0F2FE;
+  --status-normal-text: #345DA7;
+  
+  /* Shadow & Misc */
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --radius: 12px;
+
+  /* Spacing adjustment */
+  --header-height: 50px;
+}
+
+/* Global Transitions */
+* {
+    transition: var(--transition);
+}
