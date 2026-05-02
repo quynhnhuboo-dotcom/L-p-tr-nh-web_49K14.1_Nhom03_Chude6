@@ -27,7 +27,8 @@ class RoleAccessMiddleware:
             if request.user.is_superuser:
                 return None
             messages.error(request, "Tai khoan nay khong duoc phep vao Django admin.")
-            return redirect("trangchu:dashboard")
+            from .permissions import get_default_url
+            return redirect(get_default_url(request.user))
 
         if (namespace, url_name) in PUBLIC_ROUTES:
             return None
@@ -39,4 +40,5 @@ class RoleAccessMiddleware:
             return None
 
         messages.error(request, "Tai khoan cua ban khong co quyen truy cap chuc nang nay.")
-        return redirect("trangchu:dashboard")
+        from .permissions import get_default_url
+        return redirect(get_default_url(request.user))

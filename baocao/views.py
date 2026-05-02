@@ -82,10 +82,9 @@ def baocao_xuatkho(request):
 def baocao_doanhthu(request):
     start_date, end_date, quick_filter = get_date_range(request)
     
-    # Revenue is usually calculated from sales (XUAT_BAN)
+    # Revenue is calculated from all sales (All GoodsIssue are treated as sales per user request)
     sale_items = GoodsIssueItem.objects.filter(
-        goods_issue__ngay_xuat__date__range=[start_date, end_date],
-        goods_issue__ly_do_xuat='XUAT_BAN'
+        goods_issue__ngay_xuat__date__range=[start_date, end_date]
     ).select_related('goods_issue', 'san_pham')
     
     total_revenue = 0
@@ -95,14 +94,27 @@ def baocao_doanhthu(request):
         
     total_orders = sale_items.values('goods_issue').distinct().count()
     
-    # Simple profit calculation if we have cost data (SanPham.don_gia_nhap)
-    total_cost = sum(item.so_luong_xuat * item.san_pham.don_gia_nhap for item in sale_items)
+    # Profit calculation based on SanPham.don_gia_nhap
+    total_cost = sum(item.so_luong_xuat * (item.san_pham.don_gia_nhap or 0) for item in sale_items)
     total_profit = total_revenue - total_cost
+
+    # Data for Line Chart (Daily Revenue) - Aggregating in Python for better compatibility
+    revenue_by_date = {}
+    for item in sale_items:
+        day = item.goods_issue.ngay_xuat.date()
+        val = float(item.so_luong_xuat * item.don_gia)
+        revenue_by_date[day] = revenue_by_date.get(day, 0) + val
+    
+    # Sort chronologically by the date object
+    sorted_days = sorted(revenue_by_date.keys())
+    chart_labels = [d.strftime('%d/%m') for d in sorted_days]
+    chart_data = [revenue_by_date[d] for d in sorted_days]
     
     context = {
         'start_date': start_date, 'end_date': end_date, 'quick_filter': quick_filter,
         'sale_items': sale_items, 'total_revenue': total_revenue,
         'total_orders': total_orders, 'total_profit': total_profit,
-        'total_cost': total_cost,
+        'total_cost': total_cost, 'chart_labels': chart_labels,
+        'chart_data': chart_data,
     }
     return render(request, 'baocao/doanhthu.html', context)

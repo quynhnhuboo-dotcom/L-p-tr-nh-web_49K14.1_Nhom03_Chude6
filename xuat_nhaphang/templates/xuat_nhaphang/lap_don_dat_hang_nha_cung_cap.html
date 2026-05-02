@@ -1,0 +1,422 @@
+{% extends 'trangchu/base.html' %}
+{% load static %}
+
+{% block title %}Lập đơn đặt hàng nhà cung cấp - Sơn Alex{% endblock %}
+
+{% block content %}
+<div class="content-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div class="header-title">
+        <h1>Lập đơn đặt hàng nhà cung cấp</h1>
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'xuat_nhaphang:don_dat_hang_nha_cung_cap' %}" style="color: #6b7280; text-decoration: none; font-weight: 600;">
+            <i class="fas fa-arrow-left"></i> Danh sách
+        </a>
+    </div>
+</div>
+
+<form method="POST" action="{% if po %}{% url 'xuat_nhaphang:edit_don_dat_hang_ncc' po.ma_don_hang %}{% else %}{% url 'xuat_nhaphang:tao_don_dat_hang_ncc' %}{% endif %}">
+    {% csrf_token %}
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+        <!-- Left Column -->
+        <fieldset {% if po and po.trang_thai == 'DA_HUY' or po and po.trang_thai == 'DA_NHAN' %}disabled{% endif %} style="border: none; padding: 0; margin: 0; min-width: 0;">
+            <!-- Top Form Info -->
+            <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px;">
+                <div style="display: grid; grid-template-columns: 1.2fr 1.5fr 1fr 1fr 1.2fr; gap: 15px;">
+                    <div>
+                        <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 5px;">Mã đơn đặt hàng</label>
+                        <input type="text" value="{% if po %}{{ po.ma_don_hang }}{% else %}Tự động tạo{% endif %}" readonly style="width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; background: #f3f4f6; color: #6b7280;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 5px;">Nhà cung cấp</label>
+                        <select name="nha_cung_cap_id" id="ncc-select" required style="width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px;" onchange="updateNccInfo()">
+                            <option value="">-- Chọn NCC --</option>
+                            {% for ncc in nccs %}
+                            <option value="{{ ncc.id }}" data-info="SĐT: {{ ncc.so_dien_thoai }} - Đ/C: {{ ncc.dia_chi }}" {% if po and po.nha_cung_cap_id == ncc.id %}selected{% endif %}>{{ ncc.ten_ncc }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 5px;">Ngày đặt hàng</label>
+                        <input type="date" name="ngay_du_kien_nhan" required value="{% if po %}{{ po.ngay_du_kien_nhan|date:'Y-m-d' }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}" style="width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 5px;">Nhân viên</label>
+                        <input type="text" value="{{ request.user.get_full_name|default:request.user.username }}" readonly style="width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; background: #f3f4f6;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 5px;">Trạng thái</label>
+                        {% if po %}
+                        <select name="trang_thai" style="width: 100%; padding: 10px; border: 1px solid #345DA7; border-radius: 6px; background: #f0f9ff; color: #1e3a8a; font-weight: 700;">
+                            <option value="CHO_GIAO" {% if po.trang_thai == 'CHO_GIAO' %}selected{% endif %}>Chờ giao</option>
+                            <option value="DA_NHAN" {% if po.trang_thai == 'DA_NHAN' %}selected{% endif %}>Đã nhận hàng</option>
+                            <option value="DA_HUY" {% if po.trang_thai == 'DA_HUY' %}selected{% endif %} {% if po.trang_thai == 'DA_NHAN' %}disabled{% endif %}>Đã hủy</option>
+                        </select>
+                        {% else %}
+                        <input type="text" value="Mới" readonly style="width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; background: #f3f4f6; color: #6b7280;">
+                        <input type="hidden" name="trang_thai" value="CHO_GIAO">
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #6b7280; text-transform: uppercase; margin-bottom: 5px;">Xuất file {% if not po %}(Khả dụng sau khi lưu){% endif %}</label>
+                    <div style="display: flex; gap: 15px;">
+                        {% if po %}
+                        <a href="{% url 'xuat_nhaphang:export_po_excel' po.ma_don_hang %}" style="flex: 1; padding: 10px; background: white; border: 1px solid #10b981; color: #10b981; border-radius: 6px; font-weight: 600; text-decoration: none; text-align: center;"><i class="fas fa-file-excel"></i> XUẤT FILE EXCEL</a>
+                        <a href="{% url 'xuat_nhaphang:export_po_pdf' po.ma_don_hang %}" style="flex: 1; padding: 10px; background: white; border: 1px solid #ef4444; color: #ef4444; border-radius: 6px; font-weight: 600; text-decoration: none; text-align: center;"><i class="fas fa-file-pdf"></i> XUẤT FILE PDF</a>
+                        {% else %}
+                        <button type="button" disabled style="flex: 1; padding: 10px; background: white; border: 1px solid #10b981; color: #10b981; border-radius: 6px; font-weight: 600; opacity: 0.5; cursor: not-allowed;"><i class="fas fa-file-excel"></i> XUẤT FILE EXCEL</button>
+                        <button type="button" disabled style="flex: 1; padding: 10px; background: white; border: 1px solid #ef4444; color: #ef4444; border-radius: 6px; font-weight: 600; opacity: 0.5; cursor: not-allowed;"><i class="fas fa-file-pdf"></i> XUẤT FILE PDF</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product List -->
+            <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="font-size: 1rem; font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 8px;"><i class="fas fa-boxes"></i> DANH MỤC HÀNG HÓA</h3>
+                    {% if not po or po.trang_thai != 'DA_HUY' %}
+                    <button type="button" onclick="addProductRow()" style="background: #1e3a8a; color: white; border: none; padding: 8px 15px; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                        <i class="fas fa-plus"></i> THÊM SẢN PHẨM
+                    </button>
+                    {% endif %}
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; min-width: 800px;" id="po-items-table">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #e5e7eb;">
+                                <th style="text-align: left; padding: 10px; font-size: 0.8rem; color: #6b7280; width: 25%;">DÒNG SẢN PHẨM</th>
+                                <th style="text-align: left; padding: 10px; font-size: 0.8rem; color: #6b7280; width: 20%;">TÊN MÀU</th>
+                                <th style="text-align: left; padding: 10px; font-size: 0.8rem; color: #6b7280; width: 12%;">ĐƠN VỊ TÍNH</th>
+                                <th style="text-align: left; padding: 10px; font-size: 0.8rem; color: #6b7280; width: 12%;">QUY CÁCH</th>
+                                <th style="text-align: right; padding: 10px; font-size: 0.8rem; color: #6b7280; width: 12%;">ĐƠN GIÁ</th>
+                                <th style="text-align: center; padding: 10px; font-size: 0.8rem; color: #6b7280; width: 7%;">SL</th>
+                                <th style="text-align: right; padding: 10px; font-size: 0.8rem; color: #6b7280; width: 12%;">THÀNH TIỀN</th>
+                                <th style="width: 40px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Rows will be added here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            </fieldset>
+
+            <!-- Right Column -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <fieldset {% if po and po.trang_thai == 'DA_HUY' or po and po.trang_thai == 'DA_NHAN' %}disabled{% endif %} style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: none;">
+                <h3 style="font-size: 1rem; font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 8px; margin-bottom: 15px;"><i class="fas fa-file-invoice-dollar"></i> THANH TOÁN</h3>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: #4b5563; font-weight: 600;">Tiền hàng:</span>
+                    <span id="subtotal" style="font-weight: 700;">0 đ</span>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #e5e7eb;">
+                    <span style="color: #4b5563; font-weight: 600;">Thuế VAT (%):</span>
+                    <input type="number" id="vat" value="10" min="0" max="100" style="width: 60px; padding: 5px; border: 1px solid #e5e7eb; border-radius: 4px; text-align: center;" oninput="updateGrandTotal()">
+                </div>
+
+                <div style="background: #f8fafc; padding: 15px; border-radius: 8px; text-align: center;">
+                    <div style="color: #1e40af; font-weight: 700; font-size: 0.9rem; margin-bottom: 5px;">TỔNG CỘNG THANH TOÁN</div>
+                    <div id="grand-total" style="color: #1e3a8a; font-weight: 800; font-size: 1.5rem;">0 đ</div>
+                </div>
+                </fieldset>
+
+                <fieldset {% if po and po.trang_thai == 'DA_HUY' %}disabled{% endif %} style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: none;">
+                    <h3 style="font-size: 1rem; font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 8px; margin-bottom: 10px;"><i class="fas fa-sticky-note"></i> GHI CHÚ</h3>
+                    <textarea name="ghi_chu" placeholder="Ghi chú nội dung đơn đặt hàng..." style="width: 100%; height: 80px; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; resize: none; font-family: inherit;">{% if po %}{{ po.ghi_chu }}{% endif %}</textarea>
+                </fieldset>
+
+                <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                    <h3 style="font-size: 1rem; font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 8px; margin-bottom: 10px;"><i class="fas fa-building"></i> THÔNG TIN NCC</h3>
+                    <div id="ncc-info" style="color: #6b7280; font-size: 0.9rem; line-height: 1.5;">
+                        Vui lòng chọn nhà cung cấp để hiển thị thông tin
+                    </div>
+                </div>
+
+                {% if not po or po.trang_thai != 'DA_HUY' and po.trang_thai != 'DA_NHAN' %}
+                <button type="submit" style="background: #1e3a8a; color: white; border: none; padding: 15px; border-radius: 12px; font-weight: 700; font-size: 1.1rem; cursor: pointer; width: 100%; box-shadow: 0 4px 6px rgba(30, 58, 138, 0.2);">
+                    <i class="fas fa-save"></i> LƯU ĐƠN HÀNG
+                </button>
+                {% elif po and po.trang_thai == 'DA_NHAN' %}
+                <button type="submit" style="background: #1e3a8a; color: white; border: none; padding: 15px; border-radius: 12px; font-weight: 700; font-size: 1.1rem; cursor: pointer; width: 100%; box-shadow: 0 4px 6px rgba(30, 58, 138, 0.2);">
+                    <i class="fas fa-save"></i> LƯU GHI CHÚ
+                </button>
+                {% endif %}
+            </div>
+    </div>
+</form>
+
+<style>
+.form-select { width: 100%; padding: 8px; border: 1px solid #e5e7eb; border-radius: 4px; font-size: 0.9rem; outline: none; }
+.form-input { width: 100%; padding: 8px; border: 1px solid #e5e7eb; border-radius: 4px; font-size: 0.9rem; outline: none; text-align: right; }
+.form-input.qty { text-align: center; }
+.form-input[readonly] { background: #f3f4f6; border: none; padding: 8px 0; }
+.po-row td { padding: 10px 5px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+</style>
+
+<script>
+    const allSanPhams = [
+        {% for sp in san_phams %}
+        {
+            id: "{{ sp.id }}",
+            dong_id: "{{ sp.dong_san_pham_id }}",
+            dong_ten: "{{ sp.dong_san_pham.ten_dong }}",
+            mau_id: "{{ sp.mau_son_id|default:'' }}",
+            mau_ten: "{{ sp.mau_son.ten_mau|default:'Không màu' }}",
+            dung_tich_id: "{{ sp.dung_tich_id }}",
+            dung_tich_ten: "{{ sp.dung_tich.ten_dung_tich }}",
+            dvt_id: "{{ sp.don_vi_tinh_id }}",
+            dvt_ten: "{{ sp.don_vi_tinh.ten_dvt }}",
+            gia: {{ sp.don_gia_nhap|stringformat:".2f" }}
+        },
+        {% endfor %}
+    ];
+
+    function updateNccInfo() {
+        const select = document.getElementById('ncc-select');
+        const infoDiv = document.getElementById('ncc-info');
+        const opt = select.options[select.selectedIndex];
+        if (opt.value) {
+            infoDiv.innerText = opt.dataset.info;
+            infoDiv.style.color = '#374151';
+        } else {
+            infoDiv.innerText = 'Vui lòng chọn nhà cung cấp để hiển thị thông tin';
+            infoDiv.style.color = '#6b7280';
+        }
+    }
+
+    function addProductRow() {
+        const tbody = document.querySelector('#po-items-table tbody');
+        const row = document.createElement('tr');
+        row.className = 'po-row';
+
+        const dongs = {};
+        allSanPhams.forEach(sp => { if (sp.dong_id && sp.dong_ten) dongs[sp.dong_id] = sp.dong_ten; });
+
+        let dongOptions = '<option value="">- Chọn Dòng -</option>';
+        for (let [id, ten] of Object.entries(dongs)) {
+            dongOptions += `<option value="${id}">${ten}</option>`;
+        }
+
+        row.innerHTML = `
+            <td>
+                <select class="form-select row-dong" onchange="onDongChange(this)">${dongOptions}</select>
+                <input type="hidden" name="san_pham_id[]" class="row-sp-id">
+            </td>
+            <td>
+                <select class="form-select row-mau" onchange="onMauChange(this)"><option value="">- Tên màu -</option></select>
+            </td>
+            <td>
+                <select class="form-select row-dung-tich" onchange="onDungTichChange(this)"><option value="">- ĐVT -</option></select>
+            </td>
+            <td>
+                <select class="form-select row-quy-cach" onchange="onQuyCachChange(this)"><option value="">- Quy cách -</option></select>
+            </td>
+            <td>
+                <input type="number" name="don_gia[]" class="form-input row-gia" step="0.01" placeholder="0 đ" oninput="calculateRowTotal(this)">
+            </td>
+            <td><input type="number" name="so_luong[]" class="form-input qty row-sl" value="1" min="1" oninput="calculateRowTotal(this)"></td>
+            <td><input type="text" class="form-input row-thanh-tien" readonly value="0 đ"></td>
+            <td style="text-align: center; vertical-align: middle;">
+                {% if not po or po.trang_thai != 'DA_NHAN' %}
+                <button type="button" onclick="this.closest('tr').remove(); updateGrandTotal();" style="background: none; border: none; color: #ef4444; cursor: pointer;"><i class="fas fa-trash"></i></button>
+                {% endif %}
+            </td>
+        `;
+        tbody.appendChild(row);
+    }
+
+    function onDongChange(select) {
+        const row = select.closest('tr');
+        const dongId = select.value;
+        const mauSelect = row.querySelector('.row-mau');
+        
+        row.querySelector('.row-sp-id').value = '';
+        row.querySelector('.row-gia').value = '';
+        
+        const validSps = allSanPhams.filter(sp => sp.dong_id === dongId);
+        const maus = {};
+        validSps.forEach(sp => { maus[sp.mau_id] = sp.mau_ten; });
+        
+        let mauOptions = '<option value="">- Tên màu -</option>';
+        for (let [id, ten] of Object.entries(maus)) {
+            mauOptions += `<option value="${id}">${ten}</option>`;
+        }
+        mauSelect.innerHTML = mauOptions;
+        row.querySelector('.row-dung-tich').innerHTML = '<option value="">- ĐVT -</option>';
+        row.querySelector('.row-quy-cach').innerHTML = '<option value="">- Quy cách -</option>';
+        calculateRowTotal(select);
+    }
+
+    function onMauChange(select) {
+        const row = select.closest('tr');
+        const dongId = row.querySelector('.row-dong').value;
+        const mauId = select.value;
+        
+        const validSps = allSanPhams.filter(sp => sp.dong_id === dongId && sp.mau_id === mauId);
+        const dungTichs = {};
+        validSps.forEach(sp => { dungTichs[sp.dung_tich_id] = sp.dung_tich_ten; });
+        
+        const dungTichSelect = row.querySelector('.row-dung-tich');
+        let dtOptions = '<option value="">- ĐVT -</option>';
+        for (let [id, ten] of Object.entries(dungTichs)) {
+            dtOptions += `<option value="${id}">${ten}</option>`;
+        }
+        dungTichSelect.innerHTML = dtOptions;
+        
+        row.querySelector('.row-quy-cach').innerHTML = '<option value="">- Quy cách -</option>';
+        row.querySelector('.row-gia').value = '';
+        row.querySelector('.row-sp-id').value = '';
+        
+        calculateRowTotal(select);
+    }
+
+    function onDungTichChange(select) {
+        const row = select.closest('tr');
+        const dongId = row.querySelector('.row-dong').value;
+        const mauId = row.querySelector('.row-mau').value;
+        const dungTichId = select.value;
+
+        // Populate Quy Cach based on Dong, Mau, DungTich
+        const validSps = allSanPhams.filter(sp => sp.dong_id === dongId && sp.mau_id === mauId && sp.dung_tich_id === dungTichId);
+        const quyCachs = {};
+        validSps.forEach(sp => { quyCachs[sp.dvt_id] = sp.dvt_ten; });
+
+        const quyCachSelect = row.querySelector('.row-quy-cach');
+        let qcOptions = '<option value="">- Quy cách -</option>';
+        for (let [id, ten] of Object.entries(quyCachs)) {
+            qcOptions += `<option value="${id}">${ten}</option>`;
+        }
+        quyCachSelect.innerHTML = qcOptions;
+        
+        row.querySelector('.row-gia').value = '';
+        row.querySelector('.row-sp-id').value = '';
+        
+        calculateRowTotal(select);
+    }
+
+    function onQuyCachChange(select) {
+        const row = select.closest('tr');
+        const dongId = row.querySelector('.row-dong').value;
+        const mauId = row.querySelector('.row-mau').value;
+        const dungTichId = row.querySelector('.row-dung-tich').value;
+        const dvtId = select.value;
+
+        const exactSp = allSanPhams.find(sp => sp.dong_id === dongId && sp.mau_id === mauId && sp.dung_tich_id === dungTichId && sp.dvt_id === dvtId);
+        
+        if (exactSp) {
+            row.querySelector('.row-sp-id').value = exactSp.id;
+            row.querySelector('.row-gia').value = exactSp.gia;
+            // Optionally make it read-only or allow edit
+            row.querySelector('.row-gia').readOnly = false;
+        } else {
+            row.querySelector('.row-sp-id').value = '';
+            row.querySelector('.row-gia').value = '';
+        }
+        calculateRowTotal(select);
+    }
+
+    function calculateRowTotal(el) {
+        const row = el.closest('tr');
+        const qty = parseFloat(row.querySelector('.row-sl').value) || 0;
+        const price = parseFloat(row.querySelector('.row-gia').value) || 0;
+        const total = qty * price;
+        row.querySelector('.row-thanh-tien').value = new Intl.NumberFormat('vi-VN').format(total) + ' đ';
+        updateGrandTotal();
+    }
+
+    function updateGrandTotal() {
+        let subtotal = 0;
+        document.querySelectorAll('.po-row').forEach(row => {
+            const qty = parseFloat(row.querySelector('.row-sl').value) || 0;
+            const price = parseFloat(row.querySelector('.row-gia').value) || 0;
+            subtotal += (qty * price);
+        });
+        
+        const vat = parseFloat(document.getElementById('vat').value) || 0;
+        const grandTotal = subtotal * (1 + vat / 100);
+        
+        document.getElementById('subtotal').innerText = new Intl.NumberFormat('vi-VN').format(subtotal) + ' đ';
+        document.getElementById('grand-total').innerText = new Intl.NumberFormat('vi-VN').format(grandTotal) + ' đ';
+    }
+
+    // Add initial rows
+    document.addEventListener('DOMContentLoaded', () => {
+        updateNccInfo();
+        {% if po %}
+            {% for item in po.items.all %}
+                addProductRowWithData({
+                    dong_id: "{{ item.san_pham.dong_san_pham_id }}",
+                    mau_id: "{{ item.san_pham.mau_son_id|default:'' }}",
+                    dung_tich_id: "{{ item.san_pham.dung_tich_id }}",
+                    dvt_id: "{{ item.san_pham.don_vi_tinh_id }}",
+                    qty: "{{ item.so_luong_dat }}",
+                    price: "{{ item.don_gia }}"
+                });
+            {% endfor %}
+        {% else %}
+            addProductRow();
+        {% endif %}
+    });
+
+    function addProductRowWithData(data) {
+        const tbody = document.querySelector('#po-items-table tbody');
+        const row = document.createElement('tr');
+        row.className = 'po-row';
+
+        const dongs = {};
+        allSanPhams.forEach(sp => { if (sp.dong_id && sp.dong_ten) dongs[sp.dong_id] = sp.dong_ten; });
+
+        let dongOptions = '<option value="">- Chọn Dòng -</option>';
+        for (let [id, ten] of Object.entries(dongs)) {
+            dongOptions += `<option value="${id}" ${id === data.dong_id ? 'selected' : ''}>${ten}</option>`;
+        }
+
+        row.innerHTML = `
+            <td>
+                <select class="form-select row-dong" onchange="onDongChange(this)">${dongOptions}</select>
+                <input type="hidden" name="san_pham_id[]" class="row-sp-id">
+            </td>
+            <td>
+                <select class="form-select row-mau" onchange="onMauChange(this)"><option value="">- Tên màu -</option></select>
+            </td>
+            <td>
+                <select class="form-select row-dung-tich" onchange="onDungTichChange(this)"><option value="">- ĐVT -</option></select>
+            </td>
+            <td>
+                <select class="form-select row-quy-cach" onchange="onQuyCachChange(this)"><option value="">- Quy cách -</option></select>
+            </td>
+            <td>
+                <input type="number" name="don_gia[]" class="form-input row-gia" step="0.01" value="${data.price}" placeholder="0 đ" oninput="calculateRowTotal(this)">
+            </td>
+            <td><input type="number" name="so_luong[]" class="form-input qty row-sl" value="${data.qty}" min="1" oninput="calculateRowTotal(this)"></td>
+            <td><input type="text" class="form-input row-thanh-tien" readonly value="0 đ"></td>
+            <td style="text-align: center; vertical-align: middle;">
+                {% if not po or po.trang_thai != 'DA_NHAN' %}
+                <button type="button" onclick="this.closest('tr').remove(); updateGrandTotal();" style="background: none; border: none; color: #ef4444; cursor: pointer;"><i class="fas fa-trash"></i></button>
+                {% endif %}
+            </td>
+        `;
+        tbody.appendChild(row);
+
+        // Manually trigger changes to populate dropdowns
+        const dongSelect = row.querySelector('.row-dong');
+        onDongChange(dongSelect);
+        const mauSelect = row.querySelector('.row-mau');
+        mauSelect.value = data.mau_id;
+        onMauChange(mauSelect);
+        const dtSelect = row.querySelector('.row-dung-tich');
+        dtSelect.value = data.dung_tich_id;
+        onDungTichChange(dtSelect);
+        const qcSelect = row.querySelector('.row-quy-cach');
+        qcSelect.value = data.dvt_id;
+        onQuyCachChange(qcSelect);
+    }
+</script>
+{% endblock %}

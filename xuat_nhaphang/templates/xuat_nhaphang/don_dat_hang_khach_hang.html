@@ -27,11 +27,88 @@
     .icon-edit { color: var(--btn-primary); }
     .icon-delete { color: var(--btn-danger); }
     .icon-export { color: var(--btn-success); }
+
+    /* Modal Styles */
+    .export-modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .export-modal {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        width: 400px;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        position: relative;
+    }
+
+    .export-modal h3 {
+        margin-top: 0;
+        margin-bottom: 25px;
+        font-size: 1.2rem;
+        color: #1e293b;
+    }
+
+    .export-modal-btns {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .export-modal-close {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: #94a3b8;
+        font-weight: bold;
+    }
+
+    .export-modal-close:hover {
+        color: #ef4444;
+    }
+
+    /* Custom Ombre Badges */
+    .badge-ocean {
+        padding: 4px 14px !important;
+        border-radius: 20px !important;
+        font-size: 0.75rem !important;
+        font-weight: 700 !important;
+        border: none !important;
+        color: white !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 110px !important;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .badge-yellow { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; }
+    .badge-blue { background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important; }
+    .badge-green { background: linear-gradient(135deg, #34d399 0%, #059669 100%) !important; }
+    .badge-red { background: linear-gradient(135deg, #f87171 0%, #dc2626 100%) !important; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="order-container">
+    <div class="action-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h2 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #1e293b;">Quản lý danh sách đơn hàng</h2>
+        <a href="{% url 'xuat_nhaphang:tao_don_hang' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> TẠO ĐƠN ĐẶT HÀNG
+        </a>
+    </div>
+
     <!-- Filter Bar -->
     <div class="filter-section card">
         <form method="GET" class="filter-grid">
@@ -55,12 +132,7 @@
         </form>
     </div>
 
-    <!-- Action Header -->
-    <div class="action-header" style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
-        <a href="{% url 'xuat_nhaphang:tao_don_hang' %}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> TẠO ĐƠN ĐẶT HÀNG
-        </a>
-    </div>
+
 
     <!-- Table Card Container -->
     <div class="table-card">
@@ -85,20 +157,25 @@
                     <td class="text-left font-bold">{{ item.get_total_value|floatformat:0 }}</td>
                     <td class="text-left">{{ item.ngay_dat|date:"d/m/Y H:i" }}</td>
                     <td class="text-left">
-                        <span class="status-badge 
-                            {% if item.trang_thai == 'CHO_XU_LY' %}status-low
-                            {% elif item.trang_thai == 'DA_XUAT_1_PHAN' %}status-active
-                            {% elif item.trang_thai == 'DA_XUAT' %}status-active
-                            {% else %}status-critical{% endif %}">
+                        <span class="badge-ocean 
+                            {% if item.trang_thai == 'CHO_XU_LY' %}badge-yellow
+                            {% elif item.trang_thai == 'DA_XUAT_1_PHAN' %}badge-blue
+                            {% elif item.trang_thai == 'DA_XUAT' %}badge-green
+                            {% else %}badge-red{% endif %}">
                             {{ item.get_trang_thai_display }}
                         </span>
                     </td>
                     <td class="action-btns text-left">
-                        <i class="far fa-eye action-icon icon-view"></i>
-                        <a href="{% url 'xuat_nhaphang:edit_order' item.ma_don %}">
+                        <a href="{% url 'xuat_nhaphang:edit_order' item.ma_don %}" title="Xem chi tiết">
+                            <i class="far fa-eye action-icon icon-view"></i>
+                        </a>
+                        <a href="{% url 'xuat_nhaphang:edit_order' item.ma_don %}" title="Sửa">
                             <i class="fas fa-pen action-icon icon-edit"></i>
                         </a>
-                        <i class="fas fa-trash action-icon icon-delete"></i>
+                        <form action="{% url 'xuat_nhaphang:delete_order' item.ma_don %}" method="POST" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa đơn hàng này?');">
+                            {% csrf_token %}
+                            <button type="submit" style="background:none; border:none; padding:0; outline:none;"><i class="fas fa-trash action-icon icon-delete"></i></button>
+                        </form>
                         <i class="fas fa-file-medical action-icon icon-export" onclick="openExportModal('{{ item.ma_don }}')"></i>
                     </td>
                 </tr>
@@ -110,15 +187,35 @@
             </tbody>
         </table>
 
-        <!-- Standard Pagination Footer -->
-        <div class="pagination-footer">
+        <!-- Pagination Footer -->
+        <div class="pagination-container">
             <div class="pagination-info">
-                Hiển thị {{ items|length }} đơn hàng
+                Hiển thị {{ page_obj.start_index|default:0 }} - {{ page_obj.end_index|default:0 }} trên tổng số {{ page_obj.paginator.count }} đơn hàng
             </div>
-            <div class="pagination-controls">
-                <div class="page-nav-icon"><i class="fas fa-chevron-left"></i></div>
-                <button class="page-btn active">1</button>
-                <div class="page-nav-icon"><i class="fas fa-chevron-right"></i></div>
+            <div class="pagination-links">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1{% if search_params.q %}&q={{ search_params.q }}{% endif %}{% if search_params.status %}&status={{ search_params.status }}{% endif %}" class="page-btn"><i class="fas fa-angle-double-left"></i></a>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if search_params.q %}&q={{ search_params.q }}{% endif %}{% if search_params.status %}&status={{ search_params.status }}{% endif %}" class="page-btn"><i class="fas fa-chevron-left"></i></a>
+                {% else %}
+                    <a href="#" class="page-btn disabled" onclick="return false;"><i class="fas fa-angle-double-left"></i></a>
+                    <a href="#" class="page-btn disabled" onclick="return false;"><i class="fas fa-chevron-left"></i></a>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <a href="#" class="page-btn active" onclick="return false;">{{ num }}</a>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <a href="?page={{ num }}{% if search_params.q %}&q={{ search_params.q }}{% endif %}{% if search_params.status %}&status={{ search_params.status }}{% endif %}" class="page-btn">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if search_params.q %}&q={{ search_params.q }}{% endif %}{% if search_params.status %}&status={{ search_params.status }}{% endif %}" class="page-btn"><i class="fas fa-chevron-right"></i></a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}{% if search_params.q %}&q={{ search_params.q }}{% endif %}{% if search_params.status %}&status={{ search_params.status }}{% endif %}" class="page-btn"><i class="fas fa-angle-double-right"></i></a>
+                {% else %}
+                    <a href="#" class="page-btn disabled" onclick="return false;"><i class="fas fa-chevron-right"></i></a>
+                    <a href="#" class="page-btn disabled" onclick="return false;"><i class="fas fa-angle-double-right"></i></a>
+                {% endif %}
             </div>
         </div>
     </div>

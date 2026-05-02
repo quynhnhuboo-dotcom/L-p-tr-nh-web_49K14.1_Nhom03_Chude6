@@ -94,36 +94,36 @@
     <div class="max-w-[1600px] mx-auto pt-4">
         <!-- 2. QUICK ACTIONS -->
         <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-            <button onclick="devAlert('Nhập kho')" class="action-card bg-white p-5 rounded-2xl border border-gray-200 flex flex-col items-center gap-3 transition-all duration-300 group">
+            <a href="{% url 'xuat_nhaphang:tao_phieu_nhap' %}" class="action-card bg-white p-5 rounded-2xl border border-gray-200 flex flex-col items-center gap-3 transition-all duration-300 group">
                 <div class="w-14 h-14 bg-blue-100 text-primary rounded-xl flex items-center justify-center text-2xl group-hover:bg-primary group-hover:text-white transition-colors">
                     <i class="fas fa-box"></i>
                 </div>
                 <span class="font-bold text-slate-700 text-sm">📦 NHẬP KHO</span>
-            </button>
-            <button onclick="devAlert('Xuất kho')" class="action-card bg-white p-5 rounded-2xl border border-gray-200 flex flex-col items-center gap-3 transition-all duration-300 group">
+            </a>
+            <a href="{% url 'xuat_nhaphang:tao_phieu_xuat_moi' %}" class="action-card bg-white p-5 rounded-2xl border border-gray-200 flex flex-col items-center gap-3 transition-all duration-300 group">
                 <div class="w-14 h-14 bg-green-100 text-success rounded-xl flex items-center justify-center text-2xl group-hover:bg-success group-hover:text-white transition-colors">
                     <i class="fas fa-file-export"></i>
                 </div>
                 <span class="font-bold text-slate-700 text-sm">📤 XUẤT KHO</span>
-            </button>
-            <button onclick="devAlert('Nhà cung cấp mới')" class="action-card bg-white p-5 rounded-2xl border border-gray-200 flex flex-col items-center gap-3 transition-all duration-300 group">
+            </a>
+            <a href="{% url 'quanlynhacungcap:index' %}" class="action-card bg-white p-5 rounded-2xl border border-gray-200 flex flex-col items-center gap-3 transition-all duration-300 group">
                 <div class="w-14 h-14 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center text-2xl group-hover:bg-purple-600 group-hover:text-white transition-colors">
                     <i class="fas fa-industry"></i>
                 </div>
                 <span class="font-bold text-slate-700 text-sm">🏭 NCC MỚI</span>
-            </button>
-            <button onclick="devAlert('Báo cáo')" class="action-card bg-white p-5 rounded-2xl border border-gray-200 flex flex-col items-center gap-3 transition-all duration-300 group">
+            </a>
+            <a href="{% url 'quanlysanpham:tonkho' %}" class="action-card bg-white p-5 rounded-2xl border border-gray-200 flex flex-col items-center gap-3 transition-all duration-300 group">
                 <div class="w-14 h-14 bg-orange-100 text-warning rounded-xl flex items-center justify-center text-2xl group-hover:bg-warning group-hover:text-white transition-colors">
                     <i class="fas fa-chart-pie"></i>
                 </div>
                 <span class="font-bold text-slate-700 text-sm">📊 BÁO CÁO</span>
-            </button>
-            <button onclick="devAlert('Tra cứu')" class="action-card bg-white p-5 rounded-2xl border border-gray-200 flex flex-col items-center gap-3 transition-all duration-300 group">
+            </a>
+            <a href="/" class="action-card bg-white p-5 rounded-2xl border border-gray-200 flex flex-col items-center gap-3 transition-all duration-300 group">
                 <div class="w-14 h-14 bg-gray-100 text-gray-600 rounded-xl flex items-center justify-center text-2xl group-hover:bg-gray-600 group-hover:text-white transition-colors">
                     <i class="fas fa-search"></i>
                 </div>
                 <span class="font-bold text-slate-700 text-sm">🔍 TRA CỨU</span>
-            </button>
+            </a>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
@@ -143,7 +143,7 @@
                         </div>
                         <div>
                             <p class="text-[11px] font-bold text-blue-600 uppercase group-hover:text-blue-100">Tồn kho hiện tại</p>
-                            <p class="text-lg font-black text-slate-800 group-hover:text-white">2.450 <span class="text-xs font-normal">sản phẩm</span></p>
+                            <p class="text-lg font-black text-slate-800 group-hover:text-white">{{ tong_ton_kho|floatformat:0 }} <span class="text-xs font-normal">sản phẩm</span></p>
                         </div>
                     </div>
                     
@@ -153,7 +153,7 @@
                         </div>
                         <div>
                             <p class="text-[11px] font-bold text-green-600 uppercase group-hover:text-green-100">Giá trị tồn kho</p>
-                            <p class="text-lg font-black text-slate-800 group-hover:text-white">1,2 tỷ <span class="text-xs font-normal">VNĐ</span></p>
+                            <p class="text-lg font-black text-slate-800 group-hover:text-white">{{ gia_tri_ton|floatformat:0 }} <span class="text-xs font-normal">VNĐ</span></p>
                         </div>
                     </div>
 
@@ -163,7 +163,7 @@
                         </div>
                         <div>
                             <p class="text-[11px] font-bold text-orange-600 uppercase group-hover:text-orange-100">Tồn tối thiểu</p>
-                            <p class="text-lg font-black text-slate-800 group-hover:text-white">12 <span class="text-xs font-normal">mặt hàng</span></p>
+                            <p class="text-lg font-black text-slate-800 group-hover:text-white">{{ dem_ton_toi_thieu }} <span class="text-xs font-normal">mặt hàng</span></p>
                         </div>
                     </div>
 
@@ -173,7 +173,7 @@
                         </div>
                         <div>
                             <p class="text-[11px] font-bold text-red-600 uppercase group-hover:text-red-100">Sắp hết hạn</p>
-                            <p class="text-lg font-black text-slate-800 group-hover:text-white">05 <span class="text-xs font-normal">mặt hàng</span></p>
+                            <p class="text-lg font-black text-slate-800 group-hover:text-white">{{ dem_sap_het_han }} <span class="text-xs font-normal">mặt hàng</span></p>
                         </div>
                     </div>
                 </div>
@@ -183,21 +183,23 @@
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
-                        <i class="fas fa-chart-line text-success"></i> DOANH SỐ THÁNG 12
+                        <i class="fas fa-chart-line text-success"></i> DOANH SỐ THÁNG {{ thang_hien_tai }}
                     </h2>
                     <div class="flex items-center gap-2">
-                        <span class="text-[10px] font-bold text-success bg-green-50 px-2 py-1 rounded-full uppercase">▲ +15.2%</span>
+                        <span class="text-[10px] font-bold {% if pct_change >= 0 %}text-success bg-green-50{% else %}text-danger bg-red-50{% endif %} px-2 py-1 rounded-full uppercase">
+                            {% if pct_change >= 0 %}▲{% else %}▼{% endif %} {{ pct_change|floatformat:1 }}%
+                        </span>
                     </div>
                 </div>
                 
                 <div class="flex items-end justify-between gap-4 mb-4">
                     <div class="flex flex-col">
                         <p class="text-sm font-bold text-slate-400">Tổng doanh thu</p>
-                        <p class="text-3xl font-black text-primary">245.500.000 <span class="text-sm font-bold">VNĐ</span></p>
+                        <p class="text-3xl font-black text-primary">{{ doanh_thu_thang_nay|floatformat:0 }} <span class="text-sm font-bold">VNĐ</span></p>
                     </div>
                     <div class="text-right">
-                        <p class="text-[10px] font-bold text-slate-400 uppercase">So với tháng 11</p>
-                        <p class="text-sm font-bold text-slate-600">213.100.000đ</p>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">So với tháng trước</p>
+                        <p class="text-sm font-bold text-slate-600">{{ doanh_thu_thang_truoc|floatformat:0 }}đ</p>
                     </div>
                 </div>
 
@@ -212,8 +214,9 @@
             <div class="p-6 border-b border-gray-100 flex items-center justify-between bg-slate-50">
                 <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
                     <i class="fas fa-clipboard-check text-primary"></i> ĐƠN HÀNG CẦN XỬ LÝ
+                    <span class="ml-2 px-2 py-0.5 bg-red-100 text-red-600 text-xs rounded-full">{{ tong_don_can_xu_ly }}</span>
                 </h2>
-                <a href="#" class="text-sm font-bold text-primary hover:underline">Xem tất cả đơn hàng →</a>
+                <a href="{% url 'xuat_nhaphang:don_dat_hang_khach_hang' %}" class="text-sm font-bold text-primary hover:underline">Xem tất cả đơn hàng →</a>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
@@ -230,76 +233,28 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
+                        {% for d in don_hang_data %}
                         <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-6 py-4 text-sm font-bold text-slate-400 text-left">01</td>
-                            <td class="px-6 py-4 text-sm font-black text-primary text-left">DH-00123</td>
-                            <td class="px-6 py-4 text-sm font-bold text-slate-700 text-left">Nguyễn Văn An</td>
-                            <td class="px-6 py-4 text-sm text-slate-600 text-left">Sơn trắng Alex Ultra</td>
-                            <td class="px-6 py-4 text-sm font-bold text-left">02</td>
-                            <td class="px-6 py-4 text-sm font-black text-left">1.200.000đ</td>
+                            <td class="px-6 py-4 text-sm font-bold text-slate-400 text-left">{{ forloop.counter|stringformat:'02d' }}</td>
+                            <td class="px-6 py-4 text-sm font-black text-primary text-left">{{ d.don.ma_don }}</td>
+                            <td class="px-6 py-4 text-sm font-bold text-slate-700 text-left">{{ d.don.ten_khach_hang }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-600 text-left">{{ d.ten_sp }}</td>
+                            <td class="px-6 py-4 text-sm font-bold text-left">{{ d.tong_sl }}</td>
+                            <td class="px-6 py-4 text-sm font-black text-left">{{ d.tong_tien|floatformat:0 }}đ</td>
                             <td class="px-6 py-4 text-left">
-                                <span class="px-3 py-1 bg-orange-100 text-orange-600 rounded-full text-[10px] font-black uppercase">Chờ duyệt</span>
+                                {% if d.don.trang_thai == 'CHO_XU_LY' %}
+                                <span class="px-3 py-1 bg-orange-100 text-orange-600 rounded-full text-[10px] font-black uppercase">Chờ xử lý</span>
+                                {% else %}
+                                <span class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-[10px] font-black uppercase">Xuất 1 phần</span>
+                                {% endif %}
                             </td>
                             <td class="px-6 py-4 text-left">
-                                <button onclick="devAlert('Xuất kho đơn DH-00123')" class="px-4 py-1.5 bg-primary text-white rounded-md text-xs font-bold hover:opacity-90 transition-colors">XUẤT KHO</button>
+                                <a href="{% url 'xuat_nhaphang:tao_phieu_xuat' d.don.ma_don %}" class="px-4 py-1.5 bg-primary text-white rounded-md text-xs font-bold hover:opacity-90 transition-colors">XUẤT KHO</a>
                             </td>
                         </tr>
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-6 py-4 text-sm font-bold text-slate-400 text-left">02</td>
-                            <td class="px-6 py-4 text-sm font-black text-primary text-left">DH-00124</td>
-                            <td class="px-6 py-4 text-sm font-bold text-slate-700 text-left">Trần Thị Bình</td>
-                            <td class="px-6 py-4 text-sm text-slate-600 text-left">Sơn xanh Alex Exterior</td>
-                            <td class="px-6 py-4 text-sm font-bold text-left">05</td>
-                            <td class="px-6 py-4 text-sm font-black text-left">3.000.000đ</td>
-                            <td class="px-6 py-4 text-left">
-                                <span class="px-3 py-1 bg-orange-100 text-orange-600 rounded-full text-[10px] font-black uppercase">Chờ duyệt</span>
-                            </td>
-                            <td class="px-6 py-4 text-left">
-                                <button onclick="devAlert('Xuất kho')" class="px-4 py-1.5 bg-primary text-white rounded-md text-xs font-bold hover:opacity-90 transition-colors">XUẤT KHO</button>
-                            </td>
-                        </tr>
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-6 py-4 text-sm font-bold text-slate-400 text-left">03</td>
-                            <td class="px-6 py-4 text-sm font-black text-primary text-left">DH-00125</td>
-                            <td class="px-6 py-4 text-sm font-bold text-slate-700 text-left">Lê Văn Cường</td>
-                            <td class="px-6 py-4 text-sm text-slate-600 text-left">Sơn Alex Gold High Gloss</td>
-                            <td class="px-6 py-4 text-sm font-bold text-left">10</td>
-                            <td class="px-6 py-4 text-sm font-black text-left">8.500.000đ</td>
-                            <td class="px-6 py-4 text-left">
-                                <span class="px-3 py-1 bg-orange-100 text-orange-600 rounded-full text-[10px] font-black uppercase">Chờ duyệt</span>
-                            </td>
-                            <td class="px-6 py-4 text-left">
-                                <button onclick="devAlert('Xuất kho')" class="px-4 py-1.5 bg-primary text-white rounded-md text-xs font-bold hover:opacity-90 transition-colors">XUẤT KHO</button>
-                            </td>
-                        </tr>
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-6 py-4 text-sm font-bold text-slate-400 text-left">04</td>
-                            <td class="px-6 py-4 text-sm font-black text-primary text-left">DH-00126</td>
-                            <td class="px-6 py-4 text-sm font-bold text-slate-700 text-left">Phạm Văn Dũng</td>
-                            <td class="px-6 py-4 text-sm text-slate-600 text-left">Bột bả nội thất Alex</td>
-                            <td class="px-6 py-4 text-sm font-bold text-left">20</td>
-                            <td class="px-6 py-4 text-sm font-black text-left">5.400.000đ</td>
-                            <td class="px-6 py-4 text-left">
-                                <span class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-[10px] font-black uppercase">Đã duyệt</span>
-                            </td>
-                            <td class="px-6 py-4 text-left">
-                                <button onclick="devAlert('Đã xử lý')" class="px-4 py-1.5 bg-gray-200 text-gray-500 rounded-lg text-xs font-bold cursor-not-allowed">ĐÃ XỬ LÝ</button>
-                            </td>
-                        </tr>
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-6 py-4 text-sm font-bold text-slate-400 text-left">05</td>
-                            <td class="px-6 py-4 text-sm font-black text-primary text-left">DH-00127</td>
-                            <td class="px-6 py-4 text-sm font-bold text-slate-700 text-left">Hoàng Thị Em</td>
-                            <td class="px-6 py-4 text-sm text-slate-600 text-left">Sơn lót chống kiềm</td>
-                            <td class="px-6 py-4 text-sm font-bold text-left">08</td>
-                            <td class="px-6 py-4 text-sm font-black text-left">4.800.000đ</td>
-                            <td class="px-6 py-4 text-left">
-                                <span class="px-3 py-1 bg-orange-100 text-orange-600 rounded-full text-[10px] font-black uppercase">Chờ duyệt</span>
-                            </td>
-                            <td class="px-6 py-4 text-left">
-                                <button onclick="devAlert('Xuất kho')" class="px-4 py-1.5 bg-primary text-white rounded-md text-xs font-bold hover:opacity-90 transition-colors">XUẤT KHO</button>
-                            </td>
-                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8" class="px-6 py-8 text-center text-slate-400 italic">Không có đơn hàng cần xử lý</td></tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
@@ -316,71 +271,38 @@
                 </div>
                 
                 <div class="space-y-4 flex-1">
-                    <div class="p-4 rounded-xl border border-warning/20 bg-warning/5 flex items-center justify-between group hover:bg-warning/10 transition-colors">
+                    {% for item in canh_bao_ton_kho %}
+                    {% if item.het_hang %}
+                    <div class="p-4 rounded-xl border border-dashed border-danger/30 bg-danger/5 flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-warning shadow-sm">
-                                <i class="fas fa-box-open"></i>
-                            </div>
+                            <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-danger shadow-sm"><i class="fas fa-skull-crossbones"></i></div>
                             <div>
-                                <p class="text-sm font-bold text-slate-700">Sơn Alex Premier</p>
-                                <p class="text-[11px] font-semibold text-slate-500">Mã: ALX-P01</p>
+                                <p class="text-sm font-bold text-slate-700">{{ item.product.ten_san_pham|truncatechars:30 }}</p>
+                                <p class="text-[11px] font-semibold text-slate-500">Mã: {{ item.product.ma_san_pham }}</p>
                             </div>
                         </div>
-                        <div class="text-right">
-                            <p class="text-lg font-black text-warning">03 <span class="text-[10px] font-bold text-slate-400 italic">(Dưới ngưỡng 10)</span></p>
-                        </div>
+                        <div class="text-right"><p class="text-lg font-black text-danger uppercase">HẾT HÀNG</p><p class="text-[10px] font-bold text-red-400 italic">Nhập ngay</p></div>
                     </div>
-
-                    <div class="p-4 rounded-xl border border-warning/20 bg-warning/5 flex items-center justify-between group hover:bg-warning/10 transition-colors">
+                    {% else %}
+                    <div class="p-4 rounded-xl border border-warning/20 bg-warning/5 flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-warning shadow-sm">
-                                <i class="fas fa-box-open"></i>
-                            </div>
+                            <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-warning shadow-sm"><i class="fas fa-box-open"></i></div>
                             <div>
-                                <p class="text-sm font-bold text-slate-700">Sơn Alex Ultra White</p>
-                                <p class="text-[11px] font-semibold text-slate-500">Mã: ALX-U05</p>
+                                <p class="text-sm font-bold text-slate-700">{{ item.product.ten_san_pham|truncatechars:30 }}</p>
+                                <p class="text-[11px] font-semibold text-slate-500">Mã: {{ item.product.ma_san_pham }}</p>
                             </div>
                         </div>
-                        <div class="text-right">
-                            <p class="text-lg font-black text-warning">05 <span class="text-[10px] font-bold text-slate-400 italic">(Dưới ngưỡng 10)</span></p>
-                        </div>
+                        <div class="text-right"><p class="text-lg font-black text-warning">{{ item.product.so_luong_ton }} <span class="text-[10px] font-bold text-slate-400 italic">(Dưới ngưỡng {{ item.product.muc_ton_kho_to_thieu }})</span></p></div>
                     </div>
-
-                    <div class="p-4 rounded-xl border border-warning/20 bg-warning/5 flex items-center justify-between group hover:bg-warning/10 transition-colors">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-warning shadow-sm">
-                                <i class="fas fa-box-open"></i>
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold text-slate-700">Sơn Alex Epoxy</p>
-                                <p class="text-[11px] font-semibold text-slate-500">Mã: ALX-E02</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-lg font-black text-warning">02 <span class="text-[10px] font-bold text-slate-400 italic">(Dưới ngưỡng 5)</span></p>
-                        </div>
-                    </div>
-
-                    <div class="p-4 rounded-xl border border-danger/20 bg-danger/5 flex items-center justify-between group hover:bg-danger/10 transition-colors border-dashed">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-danger shadow-sm">
-                                <i class="fas fa-skull-crossbones"></i>
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold text-slate-700">Sơn Alex Gold</p>
-                                <p class="text-[11px] font-semibold text-slate-500">Mã: ALX-G10</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-lg font-black text-danger uppercase">HẾT HÀNG</p>
-                            <p class="text-[10px] font-bold text-red-400 italic">Nhập ngay</p>
-                        </div>
-                    </div>
+                    {% endif %}
+                    {% empty %}
+                    <p class="text-center text-slate-400 italic py-4">Tồn kho đang ổn định!</p>
+                    {% endfor %}
                 </div>
 
-                <button onclick="devAlert('Tạo phiếu nhập')" class="mt-6 w-full py-3 bg-primary/10 text-primary font-black text-sm rounded-xl hover:bg-primary hover:text-white transition-all">
+                <a href="{% url 'xuat_nhaphang:tao_don_dat_hang_ncc' %}" class="mt-6 w-full py-3 bg-primary/10 text-primary font-black text-sm rounded-xl hover:bg-primary hover:text-white transition-all text-center block">
                     Tạo phiếu nhập kho →
-                </button>
+                </a>
             </div>
 
             <!-- 5. Cột phải - HOẠT ĐỘNG GẦN ĐÂY -->
@@ -392,32 +314,18 @@
                 </div>
                 
                 <div class="ml-4 border-l-2 border-gray-100 pl-8 space-y-6 flex-1">
+                    {% for log in hoat_dong %}
                     <div class="relative timeline-item">
-                        <span class="text-[10px] font-black text-slate-400 uppercase">10:30 23/12/2024</span>
-                        <p class="text-sm font-bold text-slate-700">Nhập kho 50 thùng sơn trắng</p>
-                        <p class="text-[11px] text-slate-500 italic">Thực hiện bởi: Nguyễn Văn A</p>
+                        <span class="text-[10px] font-black text-slate-400 uppercase">{{ log.thoi_gian|date:'H:i d/m/Y' }}</span>
+                        <p class="text-sm font-bold text-slate-700">{{ log.mo_ta }}</p>
+                        {% if log.chi_tiet %}<p class="text-[11px] text-slate-500 italic">{{ log.chi_tiet }}</p>{% endif %}
                     </div>
-                    <div class="relative timeline-item">
-                        <span class="text-[10px] font-black text-slate-400 uppercase">09:15 23/12/2024</span>
-                        <p class="text-sm font-bold text-slate-700">Xuất kho đơn <span class="text-primary">DH-00123</span></p>
-                        <p class="text-[11px] text-slate-500 italic">Vận chuyển: Giao Hàng Nhanh</p>
-                    </div>
-                    <div class="relative timeline-item">
-                        <span class="text-[10px] font-black text-slate-400 uppercase">08:45 23/12/2024</span>
-                        <p class="text-sm font-bold text-slate-700">Thêm nhà cung cấp mới: <span class="font-black">Sơn Nam</span></p>
-                    </div>
-                    <div class="relative timeline-item">
-                        <span class="text-[10px] font-black text-slate-400 uppercase">17:20 22/12/2024</span>
-                        <p class="text-sm font-bold text-slate-700">Cập nhật giá sản phẩm Alex Gold</p>
-                        <p class="text-[11px] text-slate-500 italic">+5% so với giá cũ</p>
-                    </div>
-                    <div class="relative timeline-item">
-                        <span class="text-[10px] font-black text-slate-400 uppercase">14:00 22/12/2024</span>
-                        <p class="text-sm font-bold text-slate-700">Nhập kho từ NCC A: 30 thùng</p>
-                    </div>
+                    {% empty %}
+                    <p class="text-slate-400 italic text-sm">Chưa có hoạt động nào được ghi lại.</p>
+                    {% endfor %}
                 </div>
 
-                <button onclick="devAlert('Lịch sử')" class="mt-6 w-full py-3 bg-slate-100 text-slate-600 font-black text-sm rounded-xl hover:bg-slate-200 transition-all">
+                <button class="mt-6 w-full py-3 bg-slate-100 text-slate-600 font-black text-sm rounded-xl hover:bg-slate-200 transition-all">
                     Xem lịch sử hoạt động
                 </button>
             </div>
@@ -444,46 +352,24 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
+                        {% for v in van_chuyen_data %}
                         <tr class="hover:bg-slate-50">
-                            <td class="px-6 py-4 text-sm font-black text-success text-left">VD-001</td>
-                            <td class="px-6 py-4 text-sm font-bold text-slate-700 text-left">Nguyễn Văn An</td>
-                            <td class="px-6 py-4 text-sm text-slate-500 text-left">12 Hòa Bình, Q. Ba Đình, Hà Nội</td>
+                            <td class="px-6 py-4 text-sm font-black text-success text-left">{{ v.ma_van_don }}</td>
+                            <td class="px-6 py-4 text-sm font-bold text-slate-700 text-left">{{ v.nguoi_nhan }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-500 text-left">{{ v.dia_chi }}</td>
                             <td class="px-6 py-4 text-left">
-                                <span class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-[10px] font-black uppercase flex items-center gap-1 justify-start w-fit">
-                                    <i class="fas fa-truck text-[9px]"></i> Đang giao
+                                <span class="px-3 py-1 {% if v.trang_thai == 'Đang giao' %}bg-blue-100 text-blue-600{% else %}bg-green-100 text-green-600{% endif %} rounded-full text-[10px] font-black uppercase flex items-center gap-1 justify-start w-fit">
+                                    <i class="fas {% if v.trang_thai == 'Đang giao' %}fa-truck{% else %}fa-check-circle{% endif %} text-[9px]"></i> {{ v.trang_thai }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-left text-sm font-bold text-slate-600">24/12 <span class="text-[10px] text-slate-400">14:30</span></td>
+                            <td class="px-6 py-4 text-left text-sm font-bold text-slate-600">{{ v.du_kien|date:'d/m H:i' }}</td>
                             <td class="px-6 py-4 text-left">
-                                <button onclick="devAlert('Cập nhật vận đơn')" class="text-primary font-bold text-xs hover:underline">Cập nhật</button>
+                                <button class="text-primary font-bold text-xs hover:underline">Chi tiết</button>
                             </td>
                         </tr>
-                        <tr class="hover:bg-slate-50">
-                            <td class="px-6 py-4 text-sm font-black text-success text-left">VD-002</td>
-                            <td class="px-6 py-4 text-sm font-bold text-slate-700 text-left">Trần Thị Bình</td>
-                            <td class="px-6 py-4 text-sm text-slate-500 text-left">45 Lê Lợi, Q. Hải Châu, Đà Nẵng</td>
-                            <td class="px-6 py-4 text-left">
-                                <span class="px-3 py-1 bg-yellow-100 text-yellow-600 rounded-full text-[10px] font-black uppercase flex items-center gap-1 justify-start w-fit">
-                                    <i class="fas fa-box text-[9px]"></i> Chờ lấy
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 text-left text-sm font-bold text-slate-600">24/12 <span class="text-[10px] text-slate-400">10:00</span></td>
-                            <td class="px-6 py-4 text-left">
-                                <button onclick="devAlert('Cập nhật vận đơn')" class="text-primary font-bold text-xs hover:underline">Cập nhật</button>
-                            </td>
-                        </tr>
-                        <tr class="hover:bg-slate-50">
-                            <td class="px-6 py-4 text-sm font-black text-success text-left">VD-003</td>
-                            <td class="px-6 py-4 text-sm font-bold text-slate-700 text-left">Lê Văn Cường</td>
-                            <td class="px-6 py-4 text-sm text-slate-500 text-left">78 Nguyễn Huệ, Q. 1, TP. HCM</td>
-                            <td class="px-6 py-4 text-left">
-                                <span class="px-3 py-1 bg-green-100 text-green-600 rounded-full text-[10px] font-black uppercase flex items-center gap-1 justify-start w-fit">
-                                    <i class="fas fa-check-circle text-[9px]"></i> Đã giao
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 text-left text-sm font-bold text-slate-600">23/12 <span class="text-[10px] text-slate-400">16:00</span></td>
-                            <td class="px-6 py-4 text-left text-xs font-bold text-slate-400 italic">Đã nhận hàng</td>
-                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="px-6 py-8 text-center text-slate-400 italic">Không có vận đơn đang xử lý</td></tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
@@ -521,41 +407,25 @@
                 </div>
                 <div class="overflow-y-auto max-h-[260px] flex-1">
                     <div class="divide-y divide-gray-50">
+                        {% for item in ncc_data %}
                         <div class="p-4 hover:bg-slate-50 transition-colors">
                             <div class="flex items-center justify-between mb-1">
-                                <span class="text-sm font-black text-slate-800">Sơn Alex Hà Nội</span>
-                                <span class="text-[9px] font-bold text-slate-400">#NCC001</span>
+                                <span class="text-sm font-black text-slate-800">{{ item.ncc.ten_ncc }}</span>
+                                <span class="text-[9px] font-bold text-slate-400">#{{ item.ncc.ma_ncc }}</span>
                             </div>
                             <div class="flex items-center justify-between text-[11px] text-slate-500">
-                                <span><i class="fas fa-phone text-[9px] mr-1"></i> 0987654321</span>
-                                <span class="text-slate-400 italic">Lần nhập cuối: 20/12/2024</span>
+                                <span><i class="fas fa-phone text-[9px] mr-1"></i> {{ item.ncc.so_dien_thoai|default:'—' }}</span>
+                                <span class="text-slate-400 italic">Lần nhập cuối: {{ item.lan_nhap_cuoi }}</span>
                             </div>
                         </div>
-                        <div class="p-4 hover:bg-slate-50 transition-colors">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-sm font-black text-slate-800">Công ty Sơn Nam</span>
-                                <span class="text-[9px] font-bold text-slate-400">#NCC002</span>
-                            </div>
-                            <div class="flex items-center justify-between text-[11px] text-slate-500">
-                                <span><i class="fas fa-phone text-[9px] mr-1"></i> 0912345678</span>
-                                <span class="text-slate-400 italic">Lần nhập cuối: 18/12/2024</span>
-                            </div>
-                        </div>
-                        <div class="p-4 hover:bg-slate-50 transition-colors">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-sm font-black text-slate-800">Đại lý Sơn Việt</span>
-                                <span class="text-[9px] font-bold text-slate-400">#NCC003</span>
-                            </div>
-                            <div class="flex items-center justify-between text-[11px] text-slate-500">
-                                <span><i class="fas fa-phone text-[9px] mr-1"></i> 0978123456</span>
-                                <span class="text-slate-400 italic">Lần nhập cuối: 15/12/2024</span>
-                            </div>
-                        </div>
+                        {% empty %}
+                        <p class="p-4 text-slate-400 italic text-sm">Chưa có nhà cung cấp</p>
+                        {% endfor %}
                     </div>
                 </div>
-                <button onclick="devAlert('Thêm nhà cung cấp')" class="m-4 py-2.5 bg-purple-600 text-white font-bold text-xs rounded-xl shadow-lg shadow-purple-200 hover:shadow-none hover:translate-y-0.5 transition-all">
+                <a href="{% url 'quanlynhacungcap:index' %}" class="m-4 py-2.5 bg-purple-600 text-white font-bold text-xs rounded-xl shadow-lg shadow-purple-200 hover:shadow-none hover:translate-y-0.5 transition-all block text-center">
                     + Thêm NCC mới
-                </button>
+                </a>
             </div>
         </div>
     </div>
@@ -580,7 +450,7 @@
             labels: ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4'],
             datasets: [{
                 label: 'Doanh thu (VNĐ)',
-                data: [45000000, 68000000, 52500000, 80000000],
+                data: {{ doanh_thu_tuan_json|safe }},
                 backgroundColor: '#2563EB',
                 borderRadius: 8,
                 barThickness: 30,
@@ -616,17 +486,17 @@
     new Chart(weeklyCtx, {
         type: 'bar',
         data: {
-            labels: ['17/12', '18/12', '19/12', '20/12', '21/12', '22/12', '23/12'],
+            labels: {{ labels_7d_json|safe }},
             datasets: [
                 {
                     label: 'Nhập kho',
-                    data: [120, 150, 80, 200, 140, 90, 170],
+                    data: {{ nhap_7d_json|safe }},
                     backgroundColor: '#10B981',
                     borderRadius: 4,
                 },
                 {
                     label: 'Xuất kho',
-                    data: [90, 110, 130, 160, 100, 120, 140],
+                    data: {{ xuat_7d_json|safe }},
                     backgroundColor: '#F59E0B',
                     borderRadius: 4,
                 }

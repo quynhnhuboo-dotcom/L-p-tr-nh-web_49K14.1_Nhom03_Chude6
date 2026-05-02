@@ -314,6 +314,7 @@
         width: 100%;
         margin-top: 5px;
     }
+
     .dropdown-selected {
         padding: 12px 15px;
         border: 1px solid var(--border-color);
@@ -326,6 +327,7 @@
         font-size: 14px;
         color: #333;
     }
+
     .dropdown-list {
         position: absolute;
         top: 100%;
@@ -334,7 +336,7 @@
         background: white;
         border: 1px solid var(--border-color);
         border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         z-index: 1000;
         display: none;
         max-height: 250px;
@@ -342,9 +344,11 @@
         margin-top: 5px;
         padding: 0;
     }
+
     .dropdown-list.active {
         display: block;
     }
+
     .dropdown-item {
         padding: 15px 20px;
         font-size: 15px;
@@ -353,9 +357,11 @@
         border-bottom: 1px solid #e5e7eb;
         transition: background 0.2s;
     }
+
     .dropdown-item:last-child {
         border-bottom: none;
     }
+
     .dropdown-item:hover {
         background: #f3f4f6;
         color: var(--primary-blue);
@@ -420,8 +426,10 @@
 
 {% block content %}
 <div class="product-page-container">
-    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-        <h1 class="page-title" style="font-size: 1.5rem; font-weight: 800; color: var(--btn-primary); margin: 0;">Quản lý Sản phẩm</h1>
+    <div class="page-header"
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h1 class="page-title" style="font-size: 1.5rem; font-weight: 800; color: var(--btn-primary); margin: 0;">Quản
+            lý Sản phẩm</h1>
         <div class="header-actions" style="display: flex; gap: 12px;">
             <button id="btnAddLine" class="btn btn-primary">
                 <i class="fas fa-plus"></i> THÊM DÒNG SẢN PHẨM
@@ -436,7 +444,9 @@
     <div class="filter-section card">
         <form method="GET" class="filter-grid" style="display: flex; gap: 20px; align-items: flex-end;">
             <div class="filter-group" style="flex: 1;">
-                <label style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">DÒNG SƠN</label>
+                <label
+                    style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">DÒNG
+                    SƠN</label>
                 <select name="dong" class="form-control">
                     <option value="">Tất cả dòng sơn</option>
                     {% for d in dong_choices %}
@@ -445,7 +455,9 @@
                 </select>
             </div>
             <div class="filter-group" style="flex: 1;">
-                <label style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">LOẠI SƠN</label>
+                <label
+                    style="display: block; font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">LOẠI
+                    SƠN</label>
                 <select name="loai" class="form-control">
                     <option value="">Tất cả</option>
                     {% for l in loai_choices %}
@@ -500,7 +512,8 @@
                                 data-line-name="{{ line.ten_dong|escapejs }}">
                                 <i class="fas fa-pen"></i>
                             </button>
-                            <button class="btn-action btn-delete btn-delete-line" data-line-id="{{ line.id }}"><i class="fas fa-trash"></i></button>
+                            <button class="btn-action btn-delete btn-delete-line" data-line-id="{{ line.id }}"><i
+                                    class="fas fa-trash"></i></button>
                         </div>
                     </td>
                 </tr>
@@ -533,7 +546,8 @@
                                 data-min-stock="{{ p.muc_ton_kho_to_thieu|default:10 }}">
                                 <i class="fas fa-pen"></i>
                             </button>
-                            <button class="btn-action btn-delete btn-delete-product" data-id="{{ p.id }}"><i class="fas fa-trash"></i></button>
+                            <button class="btn-action btn-delete btn-delete-product" data-id="{{ p.id }}"><i
+                                    class="fas fa-trash"></i></button>
                         </div>
                     </td>
                 </tr>
@@ -593,11 +607,13 @@
                             </div>
                             <div class="input-group">
                                 <label>Tên hàng hóa <span class="required">*</span></label>
-                                <input type="text" id="modalName" readonly placeholder="Tự động ghép từ Loại + Dòng + Phân biệt">
+                                <input type="text" id="modalName" readonly
+                                    placeholder="Tự động ghép từ Loại + Dòng + Phân biệt">
                             </div>
                             <div class="input-group">
                                 <label>Tên phân biệt (Optional)</label>
-                                <input type="text" id="modalPartName" placeholder="Vd: SIÊU BÓNG, ULTRA PRO EX..." oninput="updateFullProductName()">
+                                <input type="text" id="modalPartName" placeholder="Vd: SIÊU BÓNG, ULTRA PRO EX..."
+                                    oninput="updateFullProductName()">
                             </div>
                             <div class="input-group">
                                 <label>Dòng sản phẩm <span class="required">*</span></label>
@@ -636,7 +652,8 @@
                         <div class="input-group full-width" style="margin-bottom: 15px;">
                             <label>Mức cảnh báo tối thiểu</label>
                             <div class="input-with-unit">
-                                <input type="number" id="modalMinStock" value="10" style="text-align: left; padding-right: 40px;">
+                                <input type="number" id="modalMinStock" value="10"
+                                    style="text-align: left; padding-right: 40px;">
                                 <span class="unit">sp</span>
                             </div>
                             <p class="input-hint">Cảnh báo khi tồn kho dưới mức này.</p>
@@ -663,7 +680,8 @@
                             <div class="input-group">
                                 <label>Giá vốn (VNĐ)</label>
                                 <div class="input-with-unit">
-                                    <input type="text" id="modalCost" value="0" class="readonly-bg" readonly oninput="calculatePrice()">
+                                    <input type="text" id="modalCost" value="0" class="readonly-bg" readonly
+                                        oninput="calculatePrice()">
                                     <span class="unit">đ</span>
                                 </div>
                                 <p class="input-hint">Tự động cập nhật từ hệ thống phiếu nhập.</p>
@@ -718,7 +736,8 @@
             <div class="input-group">
                 <label>Loại sơn <span class="required">*</span></label>
                 <div class="custom-dropdown" id="lineTypeDropdown">
-                    <div class="dropdown-selected" onclick="document.getElementById('lineTypeList').classList.toggle('active')">
+                    <div class="dropdown-selected"
+                        onclick="document.getElementById('lineTypeList').classList.toggle('active')">
                         <span id="lineTypeDisplay">Chọn phân loại sơn</span>
                         <i class="fas fa-chevron-down"></i>
                     </div>
@@ -819,18 +838,18 @@
         const fullNameInput = document.getElementById('modalName');
 
         let fullName = "";
-        
+
         // Since Loại Sơn is removed from the form, we can fetch it via an API,
         // or just accept that the name won't include it in the live preview.
         // For now, we will just use the Dòng Sơn name and Phân biệt name.
         if (lineSelect && lineSelect.selectedIndex > 0) {
             fullName += lineSelect.options[lineSelect.selectedIndex].getAttribute('data-name').toUpperCase();
         }
-        
+
         if (partNameInput && partNameInput.value) {
             fullName += (fullName ? " " : "") + partNameInput.value.toUpperCase();
         }
-        
+
         fullNameInput.value = fullName;
     }
 
@@ -860,15 +879,15 @@
             },
             body: JSON.stringify(data)
         })
-        .then(response => response.json())
-        .then(result => {
-            if (result.success) {
-                alert(result.message);
-                location.reload();
-            } else {
-                alert('Lỗi: ' + result.message);
-            }
-        });
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + result.message);
+                }
+            });
     }
 
     // Line Modal Functions
@@ -909,15 +928,15 @@
             },
             body: JSON.stringify(data)
         })
-        .then(response => response.json())
-        .then(result => {
-            if (result.success) {
-                alert(result.message);
-                location.reload();
-            } else {
-                alert('Lỗi: ' + result.message);
-            }
-        });
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + result.message);
+                }
+            });
     }
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -972,26 +991,26 @@
                 e.stopPropagation(); // Ngăn mở rộng/thu gọn
                 const id = this.getAttribute('data-line-id');
                 if (confirm('Bạn có chắc chắn muốn xóa dòng sản phẩm này không?')) {
-                    fetch(`/products/delete-line/${id}/`, {
+                    fetch(`/quan-ly-san-pham/xoa-dong-san-pham/${id}/`, {
                         method: 'POST',
                         headers: {
                             'X-CSRFToken': '{{ csrf_token }}',
                             'Content-Type': 'application/json'
                         }
                     })
-                    .then(response => response.json())
-                    .then(result => {
-                        if (result.success) {
-                            alert(result.message);
-                            location.reload();
-                        } else {
-                            alert('Lỗi: ' + result.message);
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        alert('Đã xảy ra lỗi khi thực hiện thao tác.');
-                    });
+                        .then(response => response.json())
+                        .then(result => {
+                            if (result.success) {
+                                alert(result.message);
+                                location.reload();
+                            } else {
+                                alert('Lỗi: ' + result.message);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            alert('Đã xảy ra lỗi khi thực hiện thao tác.');
+                        });
                 }
             });
         });
@@ -1002,26 +1021,26 @@
                 e.stopPropagation();
                 const id = this.getAttribute('data-id');
                 if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này không?')) {
-                    fetch(`/products/delete/${id}/`, {
+                    fetch(`/quan-ly-san-pham/xoa-san-pham/${id}/`, {
                         method: 'POST',
                         headers: {
                             'X-CSRFToken': '{{ csrf_token }}',
                             'Content-Type': 'application/json'
                         }
                     })
-                    .then(response => response.json())
-                    .then(result => {
-                        if (result.success) {
-                            alert(result.message);
-                            location.reload();
-                        } else {
-                            alert('Lỗi: ' + result.message);
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        alert('Đã xảy ra lỗi khi thực hiện thao tác.');
-                    });
+                        .then(response => response.json())
+                        .then(result => {
+                            if (result.success) {
+                                alert(result.message);
+                                location.reload();
+                            } else {
+                                alert('Lỗi: ' + result.message);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            alert('Đã xảy ra lỗi khi thực hiện thao tác.');
+                        });
                 }
             });
         });
@@ -1040,7 +1059,7 @@
             if (event.target == lineModal) {
                 closeLineModal();
             }
-            
+
             // Close custom dropdown if clicked outside
             const dropdown = document.getElementById('lineTypeDropdown');
             if (dropdown && !dropdown.contains(event.target)) {

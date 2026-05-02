@@ -119,13 +119,15 @@
 {% block content %}
 <div class="page-header">
     <div class="header-title">
-        <h1>Quản lý Tài khoản</h1>
-        <p>Hệ thống quản lý thông tin tài khoản và phân quyền nhân viên.</p>
+        <h1>{% if is_owner %}Quản lý Tài khoản{% else %}Tài khoản của tôi{% endif %}</h1>
+        <p>{% if is_owner %}Hệ thống quản lý thông tin tài khoản và phân quyền nhân viên.{% else %}Thông tin cá nhân và cài đặt bảo mật tài khoản.{% endif %}</p>
     </div>
     <div class="header-actions">
+        {% if is_owner %}
         <button class="btn btn-primary" id="openAddModal" style="color: white !important;">
             <i class="fas fa-user-plus"></i> THÊM TÀI KHOẢN
         </button>
+        {% endif %}
     </div>
 </div>
 
@@ -202,13 +204,15 @@
                 </td>
                 <td class="text-left">
                     <div class="action-icons-group" style="justify-content: flex-start;">
-                        <button class="action-btn btn-edit" 
+                        <button class="action-btn btn-edit" title="{% if u.id == request.user.id %}Đổi mật khẩu{% else %}Chỉnh sửa{% endif %}"
                                 onclick="openEditModal('{{ u.pk }}', '{{ u.username }}', '{{ u.first_name|escapejs }}', '{{ u.last_name|escapejs }}', '{% for g in u.groups.all %}{{ g.name }}{% endfor %}')">
                             <i class="fas fa-pen"></i>
                         </button>
+                        {% if is_owner %}
                         <a href="{% url 'quanlytaikhoan:delete_account' u.pk %}" class="action-btn btn-delete" onclick="return confirm('Bạn có chắc chắn muốn xóa tài khoản này?')">
                             <i class="fas fa-trash-alt"></i>
                         </a>
+                        {% endif %}
                     </div>
                 </td>
             </tr>
@@ -245,113 +249,22 @@
     </div>
 </div>
 
-<!-- Add Modal -->
-<div class="modal-overlay" id="addModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2>Thêm tài khoản mới</h2>
-            <button class="close-modal" onclick="closeModal('addModal')">&times;</button>
-        </div>
-        <form method="POST" action="{% url 'quanlytaikhoan:add_account' %}">
-            {% csrf_token %}
-            <div class="modal-body">
-                <div class="form-group">
-                    <label>Họ và tên</label>
-                    <input type="text" name="full_name" required placeholder="Ví dụ: Nguyễn Văn Anh">
-                </div>
-                <div class="form-group">
-                    <label>Tên đăng nhập</label>
-                    <input type="text" name="username" required placeholder="Ví dụ: vananh_admin">
-                </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                    <div class="form-group">
-                        <label>Mật khẩu</label>
-                        <input type="password" name="password" required placeholder="Nhập mật khẩu">
-                    </div>
-                    <div class="form-group">
-                        <label>Nhập lại mật khẩu</label>
-                        <input type="password" name="password_confirm" required placeholder="Xác nhận lại">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Vai trò</label>
-                    <select name="role">
-                        <option value="">-- Chọn vai trò --</option>
-                        {% for group in groups %}
-                        <option value="{{ group.id }}">{{ group.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeModal('addModal')">HỦY</button>
-                <button type="submit" class="btn btn-primary" style="color: white !important;">TẠO TÀI KHOẢN</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- Edit Modal -->
-<div class="modal-overlay" id="editModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2>Cập nhật tài khoản</h2>
-            <button class="close-modal" onclick="closeModal('editModal')">&times;</button>
-        </div>
-        <form method="POST" id="editForm">
-            {% csrf_token %}
-            <div class="modal-body">
-                <div class="form-group">
-                    <label>Họ và tên</label>
-                    <input type="text" id="edit_full_name" readonly style="background: #f1f5f9; color: #64748b;">
-                </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                    <div class="form-group">
-                        <label>Tên đăng nhập</label>
-                        <input type="text" id="edit_username" readonly style="background: #f1f5f9; color: #64748b;">
-                    </div>
-                    <div class="form-group">
-                        <label>Vai trò</label>
-                        <input type="text" id="edit_role_name" readonly style="background: #f1f5f9; color: #64748b;">
-                    </div>
-                </div>
-                <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                    <div class="form-group">
-                        <label>Mật khẩu mới</label>
-                        <input type="password" name="password" required placeholder="Nhập mật khẩu mới">
-                    </div>
-                    <div class="form-group">
-                        <label>Nhập lại mật khẩu mới</label>
-                        <input type="password" name="password_confirm" required placeholder="Xác nhận lại">
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeModal('editModal')">HỦY</button>
-                <button type="submit" class="btn btn-primary" style="color: white !important;">CẬP NHẬT</button>
-            </div>
-        </form>
-    </div>
-</div>
+{% if is_owner %}
+    {% include 'quanlytaikhoan/includes/_them.html' %}
+{% endif %}
+{% include 'quanlytaikhoan/includes/_sua.html' %}
 
 <script>
     const addModal = document.getElementById('addModal');
     const editModal = document.getElementById('editModal');
 
-    document.getElementById('openAddModal').onclick = () => addModal.classList.add('active');
-
-    function closeModal(id) {
-        document.getElementById(id).classList.remove('active');
+    if (document.getElementById('openAddModal')) {
+        document.getElementById('openAddModal').onclick = () => addModal.classList.add('active');
     }
 
-    function openEditModal(pk, username, first_name, last_name, role_name) {
-        document.getElementById('edit_username').value = username;
-        document.getElementById('edit_full_name').value = first_name || last_name;
-        document.getElementById('edit_role_name').value = role_name || 'Chưa phân quyền';
-        
-        document.getElementById('editForm').action = `/accounts/edit/${pk}/`;
-        editModal.classList.add('active');
+    function closeModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.remove('active');
     }
 
     window.onclick = (event) => {

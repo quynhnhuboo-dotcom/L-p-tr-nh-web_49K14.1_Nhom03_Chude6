@@ -56,7 +56,7 @@
             </div>
             <div class="filter-group">
                 <label>Mã lô</label>
-                <input type="text" name="batch" class="form-control" placeholder="Nhập mã lô...">
+                <input type="text" name="batch" class="form-control" placeholder="Nhập mã lô..." value="{{ request.GET.batch }}">
             </div>
             <div class="filter-group">
                 <label>Tình trạng</label>
@@ -144,24 +144,30 @@
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         const searchInput = document.querySelector('input[name="q"]');
-        if (searchInput) {
-            searchInput.addEventListener('input', function() {
-                const query = this.value.toLowerCase().trim();
-                const rows = document.querySelectorAll('.data-table tbody tr');
+        const batchInput = document.querySelector('input[name="batch"]');
+        
+        function filterTable() {
+            const query = searchInput.value.toLowerCase().trim();
+            const batchQuery = batchInput.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('.data-table tbody tr');
+            
+            rows.forEach(row => {
+                const nameCell = row.children[1] ? row.children[1].textContent.toLowerCase() : '';
+                const batchCell = row.children[2] ? row.children[2].textContent.toLowerCase() : '';
                 
-                rows.forEach(row => {
-                    // Cột 2 chứa Tên SP và Mã SP (thẻ div bên trong)
-                    const nameCell = row.children[1] ? row.children[1].textContent.toLowerCase() : '';
-                    const batchCell = row.children[2] ? row.children[2].textContent.toLowerCase() : '';
-                    
-                    if (nameCell.includes(query) || batchCell.includes(query)) {
-                        row.style.display = '';
-                    } else {
-                        row.style.display = 'none';
-                    }
-                });
+                const matchesQuery = !query || nameCell.includes(query) || batchCell.includes(query);
+                const matchesBatch = !batchQuery || batchCell.includes(batchQuery);
+                
+                if (matchesQuery && matchesBatch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
             });
         }
+
+        if (searchInput) searchInput.addEventListener('input', filterTable);
+        if (batchInput) batchInput.addEventListener('input', filterTable);
     });
 </script>
 {% endblock %}

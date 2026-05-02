@@ -21,9 +21,18 @@ ROLE_PRIORITY = [
 ]
 
 ROLE_ALLOWED_NAMESPACES = {
-    ROLE_OWNER: {"trangchu", "quanlytaikhoan", "quanlykiemke", "baocao"},
-    ROLE_WAREHOUSE: {"trangchu", "quanlynhacungcap", "quanlysanpham", "xuat_nhaphang"},
-    ROLE_DELIVERY: {"trangchu", "trangthaigiaohang"},
+    ROLE_OWNER: {
+        "trangchu",
+        "quanlytaikhoan",
+        "quanlykiemke",
+        "baocao",
+        "quanlynhacungcap",
+        "quanlysanpham",
+        "xuat_nhaphang",
+        "trangthaigiaohang",
+    },
+    ROLE_WAREHOUSE: {"trangchu", "quanlynhacungcap", "quanlysanpham", "xuat_nhaphang", "quanlytaikhoan"},
+    ROLE_DELIVERY: {"trangchu", "trangthaigiaohang", "quanlytaikhoan"},
 }
 
 PUBLIC_ROUTES = {
@@ -82,3 +91,18 @@ def can_access_namespace(user, namespace):
         if namespace in ROLE_ALLOWED_NAMESPACES.get(role_name, set()):
             return True
     return False
+
+
+def get_default_url(user):
+    role_name = get_primary_role_name(user)
+    if role_name == ROLE_WAREHOUSE:
+        return "quanlysanpham:danhmucsanpham"
+    elif role_name == ROLE_DELIVERY:
+        return "trangthaigiaohang:index"
+    return "trangchu:dashboard"
+
+
+def can_access_dashboard(user):
+    if getattr(user, "is_superuser", False):
+        return True
+    return has_any_role(user, {ROLE_OWNER})

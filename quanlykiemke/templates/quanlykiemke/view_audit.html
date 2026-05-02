@@ -18,7 +18,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 15px;
+        margin-bottom: 8px;
     }
 
     .header-title h1 {
@@ -47,40 +47,34 @@
 
     .audit-info-card {
         background-color: #f8fafc;
-        border-radius: 12px;
-        padding: 15px 30px;
+        border-radius: 8px;
+        padding: 10px 20px;
         display: flex;
         justify-content: space-between;
-        margin-bottom: 15px;
+        margin-bottom: 10px;
         border: 1px solid #e2e8f0;
     }
 
     .audit-info-card .info-item {
-        flex: 1 1 0;
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         align-items: center;
-        justify-content: center;
         gap: 8px;
-        min-width: 0;
-        text-align: center;
     }
 
     .audit-info-card .info-item label {
-        display: block;
+        display: inline-block;
         font-size: 0.75rem;
         font-weight: 700;
         color: #64748b;
         margin: 0;
         text-transform: uppercase;
-        line-height: 1.2;
     }
 
     .audit-info-card .info-item span {
-        font-size: 1.1rem;
+        font-size: 0.95rem;
         font-weight: 700;
         color: var(--text-dark);
-        line-height: 1.2;
         word-break: break-word;
     }
 
@@ -197,7 +191,7 @@
             </tr>
         </thead>
         <tbody>
-            {% for item in audit.items.all %}
+            {% for item in audit.sorted_items %}
             <tr>
                 <td class="text-center" style="font-weight:600;">{{ item.san_pham.ma_san_pham }}</td>
                 <td class="text-left">{{ item.san_pham.ten_san_pham }}</td>
@@ -218,7 +212,9 @@
 </div>
 
 <div class="audit-footer">
+    {% if audit.status != 'HOAN_THANH' %}
     <a href="{% url 'quanlykiemke:edit' audit.ma_phieu_kiem_ke %}" class="btn-edit"><i class="fas fa-pen"></i> Chỉnh sửa</a>
+    {% endif %}
     <a href="{% url 'quanlykiemke:index' %}" class="btn-back">Quay lại</a>
 </div>
 {% endblock %}

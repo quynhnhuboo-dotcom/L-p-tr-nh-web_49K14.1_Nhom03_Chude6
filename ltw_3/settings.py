@@ -116,7 +116,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Ho_Chi_Minh'
 
 USE_I18N = True
 
@@ -134,4 +134,11 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Triggering reload to pick up new app templates
-LOGIN_URL = '/login/'
+LOGIN_URL = '/dang-nhap/'
+
+# Tự động đăng xuất khi đóng trình duyệt
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
+# Tự động đăng xuất sau 30 phút (1800 giây) không hoạt động
+SESSION_COOKIE_AGE = 1800
+SESSION_SAVE_EVERY_REQUEST = True

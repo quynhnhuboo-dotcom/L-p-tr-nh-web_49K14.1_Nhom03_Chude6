@@ -1,0 +1,506 @@
+{% extends 'trangchu/base.html' %}
+{% load static %}
+
+{% block title %}Sửa phiếu nhập kho - Sơn Alex{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* NUCLEAR RESET FOR PARENTS TO PREVENT ANY GLOBAL SCROLL */
+    html, body { height: 100% !important; overflow: hidden !important; }
+    .main-wrapper, .dashboard-content, .content-container { 
+        height: calc(100vh - 60px) !important; /* Subtract header height */
+        overflow: hidden !important; 
+        display: flex !important; 
+        flex-direction: column !important;
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+    }
+    .dashboard-footer { display: none !important; } /* Hide footer to save space */
+    
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-shrink: 0; }
+    .page-title { font-size: 1.4rem; font-weight: 800; color: #0f172a; margin: 0; }
+    
+    .back-btn { display: flex; align-items: center; gap: 8px; color: #64748b; text-decoration: none; font-weight: 700; font-size: 0.85rem; }
+
+    /* Main Flex Layout */
+    .main-layout {
+        display: flex;
+        gap: 20px;
+        flex: 1; 
+        min-height: 0;
+        overflow: hidden;
+        padding-bottom: 15px;
+    }
+
+    .left-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .right-section {
+        width: 310px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow: hidden;
+    }
+
+    .card-panel { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #f1f5f9; }
+    
+    .section-header { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        margin-bottom: 12px; 
+        padding-bottom: 8px; 
+        border-bottom: 1px solid #f8fafc;
+    }
+    .section-title { font-weight: 800; color: #1e293b; text-transform: uppercase; font-size: 0.8rem; display: flex; align-items: center; gap: 8px; }
+    .section-title i { color: #2563eb; }
+
+    /* Compact Info Grid */
+    .compact-info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+    .compact-input-field label { display: block; font-size: 0.6rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
+    .compact-input-field input, .compact-input-field select { 
+        width: 100%; 
+        padding: 6px 10px; 
+        border: 1px solid #e2e8f0; 
+        border-radius: 6px; 
+        font-size: 0.8rem; 
+        outline: none; 
+        background: #fcfdfe;
+    }
+    .compact-input-field input[readonly] { background: #f8fafc; color: #64748b; }
+
+    .file-upload-compact { 
+        border: 1px dashed #cbd5e1; 
+        border-radius: 6px; 
+        padding: 5px 10px; 
+        display: flex; 
+        align-items: center; 
+        gap: 8px; 
+        color: #94a3b8; 
+        font-size: 0.75rem; 
+        cursor: pointer;
+        height: 32px;
+        background: white;
+    }
+
+    /* Product Table Section */
+    .product-list-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .table-wrapper { 
+        flex: 1; 
+        overflow-y: auto; 
+        overflow-x: auto; 
+        margin-top: 5px; 
+    }
+    
+    .product-table { width: 100%; border-collapse: collapse; min-width: 1550px; table-layout: fixed; }
+    .product-table th { 
+        position: sticky; top: 0; background: #f8fafc; 
+        text-align: left; font-size: 0.65rem; font-weight: 800; color: #475569; 
+        text-transform: uppercase; padding: 12px 8px; border-bottom: 2px solid #e2e8f0; z-index: 10;
+        white-space: nowrap;
+    }
+    .product-table td { padding: 8px 3px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .product-table input, .product-table select { width: 100%; padding: 6px 3px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.72rem; min-height: 32px; outline: none; }
+    .product-table input[name="so_luong_thuc[]"] { min-width: 45px; padding: 6px 1px; text-align: center; }
+
+    /* Sidebar Summary Styles */
+    .summary-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem; color: #475569; }
+    
+    .payment-highlight { background: #f0f7ff; padding: 12px; border-radius: 10px; border: 1px solid #dbeafe; margin-top: 10px; text-align: center; }
+    .payment-label { font-size: 0.65rem; font-weight: 700; color: #2563eb; text-transform: uppercase; margin-bottom: 3px; }
+    .payment-amount { font-size: 1.6rem; font-weight: 900; color: #1e40af; }
+
+    .btn-action { width: 100%; padding: 10px; border-radius: 8px; font-weight: 800; cursor: pointer; transition: all 0.2s; font-size: 0.85rem; border: none; }
+    .btn-confirm { background: #0f172a; color: white; margin-bottom: 8px; }
+    .btn-draft { background: white; color: #0f172a; border: 2px solid #e2e8f0; }
+    
+    .btn-add-mini { background: #0f172a; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+    
+    .btn-add-mini { background: #0f172a; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+
+    /* Custom Scrollbar for the table area */
+    .table-wrapper::-webkit-scrollbar { width: 6px; }
+    .table-wrapper::-webkit-scrollbar-track { background: #f1f5f9; }
+    .table-wrapper::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Sửa phiếu nhập kho {{ gr.ma_phieu_nhap }}</h1>
+    <a href="{% url 'xuat_nhaphang:phieu_nhap_kho' %}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Danh sách
+    </a>
+</div>
+
+<form method="POST" enctype="multipart/form-data" action="{% url 'xuat_nhaphang:edit_phieu_nhap_kho' gr.ma_phieu_nhap %}" id="main-receipt-form" style="display: flex; flex-direction: column; flex: 1; overflow: hidden; min-width: 0;">
+    {% csrf_token %}
+    <div class="main-layout">
+        <!-- Left Side: Header Info & Table -->
+        <fieldset {% if gr.trang_thai == 'DA_NHAP_KHO' or gr.trang_thai == 'DA_HUY' %}disabled{% endif %} class="left-section" style="border: none; padding: 0; margin: 0; min-width: 0;">
+            <div class="card-panel">
+                <div class="compact-info-grid">
+                    <div class="compact-input-field">
+                        <label>Mã phiếu nhập</label>
+                        <input type="text" value="{{ gr.ma_phieu_nhap }}" readonly>
+                    </div>
+                    <div class="compact-input-field">
+                        <label>Nhà cung cấp</label>
+                        <select name="nha_cung_cap_id" required onchange="updateNCCInfo(this)">
+                            <option value="">-- Chọn NCC --</option>
+                            {% for ncc in nccs %}
+                            <option value="{{ ncc.id }}" {% if gr.nha_cung_cap_id == ncc.id %}selected{% endif %}>{{ ncc.ten_ncc }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="compact-input-field">
+                        <label>Ngày nhập kho</label>
+                        <input type="date" name="ngay_nhap" value="{{ today|date:'Y-m-d' }}" required>
+                    </div>
+                    <div class="compact-input-field">
+                        <label>Nhân viên</label>
+                        <input type="text" value="{{ request.user.get_full_name|default:request.user.username }}" readonly>
+                    </div>
+                </div>
+                <div style="margin-top: 10px; display: grid; grid-template-columns: 1fr 2fr; gap: 15px;">
+                    <div class="file-upload-compact" onclick="document.getElementById('chung_tu_file').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span id="file-label">{% if gr.chung_tu_file %}Đã có: {{ gr.chung_tu_file.name }}{% else %}Tải chứng từ...{% endif %}</span>
+                        <input type="file" name="chung_tu_file" id="chung_tu_file" style="display: none;" onchange="updateFileName(this)">
+                    </div>
+                    <div></div>
+                </div>
+            </div>
+
+            <div class="card-panel product-list-panel">
+                <div class="section-header">
+                    <div class="section-title"><i class="fas fa-boxes"></i> DANH MỤC HÀNG HÓA</div>
+                    {% if gr.trang_thai != 'DA_NHAP_KHO' and gr.trang_thai != 'DA_HUY' %}
+                    <button type="button" class="btn-add-mini" onclick="addReceiptRow()">
+                        <i class="fas fa-plus-circle"></i> Thêm sản phẩm
+                    </button>
+                    {% endif %}
+                </div>
+                <div class="table-wrapper">
+                    <table class="product-table" id="receipt-items-table">
+                        <colgroup>
+                            <col style="width: 200px;">
+                            <col style="width: 140px;">
+                            <col style="width: 100px;">
+                            <col style="width: 100px;">
+                            <col style="width: 120px;">
+                            <col style="width: 120px;">
+                            <col style="width: 120px;">
+                            <col style="width: 60px;">
+                            <col style="width: 110px;">
+                            <col style="width: 120px;">
+                            <col style="width: 35px;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Dòng sản phẩm</th>
+                                <th>Tên màu</th>
+                                <th>ĐVT</th>
+                                <th>Quy cách</th>
+                                <th>Mã lô</th>
+                                <th>Ngày SX</th>
+                                <th>Hạn SD</th>
+                                <th>SL</th>
+                                <th>Đơn giá</th>
+                                <th>Thành tiền</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Rows will be injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </fieldset>
+
+        <!-- Right Side: Summary & Notes -->
+        <div class="right-section">
+            <fieldset {% if gr.trang_thai == 'DA_NHAP_KHO' or gr.trang_thai == 'DA_HUY' %}disabled{% endif %} class="card-panel" style="border: none; padding: 15px; margin: 0;">
+                <div class="section-title"><i class="fas fa-calculator"></i> THANH TOÁN</div>
+                <div style="margin-top: 12px;">
+                    <div class="summary-item">
+                        <span style="font-weight: 600;">Tiền hàng:</span>
+                        <span id="summary-pretax" style="font-weight: 800;">0 đ</span>
+                    </div>
+                    <div class="compact-input-field" style="margin-top: 10px;">
+                        <label>Thuế VAT (%)</label>
+                        <input type="number" name="thue_vat" id="vat-rate" value="10" min="0" max="100" oninput="calculateGrandTotal()">
+                    </div>
+                    
+                    <div class="payment-highlight">
+                        <div class="payment-label">TỔNG CỘNG THANH TOÁN</div>
+                        <div class="payment-amount" id="grand-total-amount">0 đ</div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset {% if gr.trang_thai == 'DA_HUY' %}disabled{% endif %} class="card-panel" style="border: none; padding: 15px; margin: 0;">
+                <div class="section-title"><i class="fas fa-sticky-note"></i> GHI CHÚ</div>
+                <textarea name="ghi_chu" rows="3" placeholder="Ghi chú nội dung phiếu nhập..." style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; margin-top: 8px; font-size: 0.85rem; outline: none;">{{ gr.ghi_chu|default:"" }}</textarea>
+            </fieldset>
+
+            {% if gr.trang_thai != 'DA_NHAP_KHO' and gr.trang_thai != 'DA_HUY' %}
+            <div style="margin-top: auto; padding-bottom: 10px;">
+                <button type="submit" name="trang_thai" value="DA_NHAP_KHO" class="btn-action btn-confirm">XÁC NHẬN NHẬP KHO</button>
+                <button type="submit" name="trang_thai" value="BAN_NHAP" class="btn-action btn-draft">LƯU BẢN NHÁP</button>
+            </div>
+            {% elif gr.trang_thai == 'DA_NHAP_KHO' %}
+            <div style="margin-top: auto; padding-bottom: 10px;">
+                <button type="submit" name="trang_thai" value="DA_NHAP_KHO" class="btn-action btn-confirm">LƯU GHI CHÚ</button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+<script>
+    const allProducts = [
+        {% for sp in products_json %}
+        {
+            id: "{{ sp.id }}",
+            dong_id: "{{ sp.dong_id }}",
+            dong_ten: "",
+            mau_id: "{{ sp.mau_id }}",
+            mau_ten: "{{ sp.mau_ten }}",
+            dung_tich_id: "{{ sp.dung_tich_id }}",
+            dung_tich_ten: "{{ sp.dung_tich_ten }}",
+            dvt_id: "{{ sp.dvt_id }}",
+            dvt_ten: "{{ sp.dvt_ten }}",
+            gia: {{ sp.gia }}
+        },
+        {% endfor %}
+    ];
+    {% for dong in dong_san_phams %}
+        allProducts.forEach(sp => {
+            if(sp.dong_id == "{{ dong.id }}") sp.dong_ten = "{{ dong.ten_dong }}";
+        });
+    {% endfor %}
+
+    function updateNCCInfo(select) {
+    }
+
+    function updateFileName(input) {
+        const label = document.getElementById('file-label');
+        if (input.files.length > 0) {
+            label.innerText = input.files[0].name;
+            label.style.color = '#2563eb';
+        }
+    }
+
+    function addReceiptRow(data = null, isExisting = false) {
+        const tbody = document.querySelector('#receipt-items-table tbody');
+        const row = document.createElement('tr');
+        row.className = 'receipt-item-row po-row';
+
+        const dongs = {};
+        allProducts.forEach(sp => { if (sp.dong_id && sp.dong_ten) dongs[sp.dong_id] = sp.dong_ten; });
+
+        let dongOptions = '<option value="">- Chọn Dòng -</option>';
+        for (let [id, ten] of Object.entries(dongs)) {
+            dongOptions += `<option value="${id}">${ten}</option>`;
+        }
+
+        row.innerHTML = `
+            <td>
+                <select class="form-select row-dong" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;" onchange="onDongChange(this)">${dongOptions}</select>
+                <input type="hidden" name="san_pham_id[]" class="row-sp-id">
+            </td>
+            <td>
+                <select class="form-select row-mau" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;" onchange="onMauChange(this)"><option value="">- Tên màu -</option></select>
+            </td>
+            <td>
+                <select class="form-select row-dung-tich" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;" onchange="onDungTichChange(this)"><option value="">- ĐVT -</option></select>
+            </td>
+            <td>
+                <select class="form-select row-quy-cach" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;" onchange="onQuyCachChange(this)"><option value="">- Quy cách -</option></select>
+            </td>
+            <td><input type="text" name="ma_lo[]" value="${data ? data.ma_lo : 'LOT{{ today|date:"Ym" }}'}" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;"></td>
+            <td><input type="date" name="ngay_sx[]" value="${data && data.ngay_sx ? data.ngay_sx : '{{ today|date:"Y-m-d" }}'}" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;"></td>
+            <td><input type="date" name="han_sd[]" value="${data && data.han_sd ? data.han_sd : '{{ today|date:"Y-m-d" }}'}" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;"></td>
+            <td><input type="number" name="so_luong[]" class="qty row-sl" value="${data ? data.qty : '1'}" min="1" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px; text-align: center;" oninput="calculateRowTotal(this)"></td>
+            <td><input type="number" name="don_gia[]" class="row-gia" step="0.01" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;" oninput="calculateRowTotal(this)"></td>
+            <td><input type="text" class="row-total row-thanh-tien" readonly value="0" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px; background: #f8fafc;"></td>
+            <td style="text-align: center;">${isExisting ? '' : '<button type="button" onclick="removeRow(this)" style="background:none; border:none; color:#ef4444; cursor:pointer;"><i class="fas fa-trash"></i></button>'}</td>
+        `;
+        tbody.appendChild(row);
+        
+        if (data) {
+            row.querySelector('.row-dong').value = data.dong_id;
+            onDongChange(row.querySelector('.row-dong'));
+            row.querySelector('.row-mau').value = data.mau_id;
+            onMauChange(row.querySelector('.row-mau'));
+            row.querySelector('.row-dung-tich').value = data.dung_tich_id;
+            onDungTichChange(row.querySelector('.row-dung-tich'));
+            row.querySelector('.row-quy-cach').value = data.dvt_id;
+            // set sp_id and price explicitly just in case
+            row.querySelector('.row-sp-id').value = data.sp_id;
+            row.querySelector('.row-gia').value = data.price;
+            calculateRowTotal(row.querySelector('.row-sl'));
+        }
+    }
+
+    function onDongChange(select) {
+        const row = select.closest('tr');
+        const dongId = select.value;
+        const mauSelect = row.querySelector('.row-mau');
+        
+        row.querySelector('.row-sp-id').value = '';
+        row.querySelector('.row-gia').value = '';
+        
+        const validSps = allProducts.filter(sp => sp.dong_id == dongId);
+        const maus = {};
+        validSps.forEach(sp => { maus[sp.mau_id] = sp.mau_ten; });
+        
+        let mauOptions = '<option value="">- Tên màu -</option>';
+        for (let [id, ten] of Object.entries(maus)) {
+            mauOptions += `<option value="${id}">${ten}</option>`;
+        }
+        mauSelect.innerHTML = mauOptions;
+        row.querySelector('.row-dung-tich').innerHTML = '<option value="">- ĐVT -</option>';
+        row.querySelector('.row-quy-cach').innerHTML = '<option value="">- Quy cách -</option>';
+        calculateRowTotal(select);
+    }
+
+    function onMauChange(select) {
+        const row = select.closest('tr');
+        const dongId = row.querySelector('.row-dong').value;
+        const mauId = select.value;
+        
+        const validSps = allProducts.filter(sp => sp.dong_id == dongId && sp.mau_id == mauId);
+        const dungTichs = {};
+        validSps.forEach(sp => { dungTichs[sp.dung_tich_id] = sp.dung_tich_ten; });
+        
+        const dungTichSelect = row.querySelector('.row-dung-tich');
+        let dtOptions = '<option value="">- ĐVT -</option>';
+        for (let [id, ten] of Object.entries(dungTichs)) {
+            dtOptions += `<option value="${id}">${ten}</option>`;
+        }
+        dungTichSelect.innerHTML = dtOptions;
+        
+        row.querySelector('.row-quy-cach').innerHTML = '<option value="">- Quy cách -</option>';
+        row.querySelector('.row-gia').value = '';
+        row.querySelector('.row-sp-id').value = '';
+        
+        calculateRowTotal(select);
+    }
+
+    function onDungTichChange(select) {
+        const row = select.closest('tr');
+        const dongId = row.querySelector('.row-dong').value;
+        const mauId = row.querySelector('.row-mau').value;
+        const dungTichId = select.value;
+
+        const validSps = allProducts.filter(sp => sp.dong_id == dongId && sp.mau_id == mauId && sp.dung_tich_id == dungTichId);
+        const quyCachs = {};
+        validSps.forEach(sp => { quyCachs[sp.dvt_id] = sp.dvt_ten; });
+
+        const quyCachSelect = row.querySelector('.row-quy-cach');
+        let qcOptions = '<option value="">- Quy cách -</option>';
+        for (let [id, ten] of Object.entries(quyCachs)) {
+            qcOptions += `<option value="${id}">${ten}</option>`;
+        }
+        quyCachSelect.innerHTML = qcOptions;
+        
+        row.querySelector('.row-gia').value = '';
+        row.querySelector('.row-sp-id').value = '';
+        
+        calculateRowTotal(select);
+    }
+
+    function onQuyCachChange(select) {
+        const row = select.closest('tr');
+        const dongId = row.querySelector('.row-dong').value;
+        const mauId = row.querySelector('.row-mau').value;
+        const dungTichId = row.querySelector('.row-dung-tich').value;
+        const dvtId = select.value;
+
+        const exactSp = allProducts.find(sp => sp.dong_id == dongId && sp.mau_id == mauId && sp.dung_tich_id == dungTichId && sp.dvt_id == dvtId);
+        
+        if (exactSp) {
+            row.querySelector('.row-sp-id').value = exactSp.id;
+            row.querySelector('.row-gia').value = exactSp.gia;
+        } else {
+            row.querySelector('.row-sp-id').value = '';
+            row.querySelector('.row-gia').value = '';
+        }
+        calculateRowTotal(select);
+    }
+
+    function calculateRowTotal(el) {
+        const row = el.closest('tr');
+        const qty = parseFloat(row.querySelector('.row-sl').value) || 0;
+        const price = parseFloat(row.querySelector('.row-gia').value) || 0;
+        const total = qty * price;
+        row.querySelector('.row-thanh-tien').value = new Intl.NumberFormat('vi-VN').format(total) + ' đ';
+        calculateGrandTotal();
+    }
+
+    function calculateGrandTotal() {
+        let preTaxTotal = 0;
+        document.querySelectorAll('.receipt-item-row').forEach(row => {
+            const qty = parseFloat(row.querySelector('.row-sl').value) || 0;
+            const price = parseFloat(row.querySelector('.row-gia').value) || 0;
+            preTaxTotal += (qty * price);
+        });
+
+        const vatRate = parseFloat(document.getElementById('vat-rate').value) || 0;
+        const grandTotal = preTaxTotal * (1 + vatRate / 100);
+
+        document.getElementById('summary-pretax').innerText = new Intl.NumberFormat('vi-VN').format(preTaxTotal) + ' đ';
+        document.getElementById('grand-total-amount').innerText = new Intl.NumberFormat('vi-VN').format(Math.round(grandTotal)) + ' đ';
+    }
+
+    function removeRow(btn) {
+        if (document.querySelectorAll('.receipt-item-row').length > 1) {
+            btn.closest('tr').remove();
+            calculateGrandTotal();
+        }
+    }
+
+
+    const existingItems = [
+        {% for item in gr.items.all %}
+        {
+            dong_id: "{{ item.san_pham.dong_san_pham_id|default:'' }}",
+            mau_id: "{{ item.san_pham.mau_son_id|default:'' }}",
+            dung_tich_id: "{{ item.san_pham.dung_tich_id|default:'' }}",
+            dvt_id: "{{ item.san_pham.don_vi_tinh_id|default:'' }}",
+            sp_id: "{{ item.san_pham_id }}",
+            ma_lo: "{{ item.ma_lo_san_xuat }}",
+            ngay_sx: "{{ item.ngay_san_xuat|date:'Y-m-d' }}",
+            han_sd: "{{ item.han_su_dung|date:'Y-m-d' }}",
+            qty: {{ item.so_luong_thuc_nhan }},
+            price: {{ item.don_gia|stringformat:".2f" }}
+        },
+        {% endfor %}
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (existingItems.length > 0) {
+            existingItems.forEach(item => {
+                addReceiptRow(item, true); // true indicates it's an existing row (prevent deletion)
+            });
+            calculateGrandTotal();
+        } else {
+            addReceiptRow();
+        }
+    });
+
+</script>
+{% endblock %}

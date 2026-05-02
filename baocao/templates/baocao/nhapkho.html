@@ -131,11 +131,6 @@
         <div class="report-title">
             <h1>BÁO CÁO NHẬP KHO</h1>
         </div>
-        <div class="report-actions">
-            <button onclick="window.print()" class="btn btn-outline">
-                <i class="fas fa-print"></i> IN BÁO CÁO
-            </button>
-        </div>
     </div>
 
     <!-- Filters -->
@@ -159,7 +154,8 @@
                 <label>Đến ngày</label>
                 <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
             </div>
-            <button type="submit" class="btn btn-primary" style="padding: 10px 30px; height: 42px; color: white !important;">
+            <button type="submit" class="btn btn-primary"
+                style="padding: 10px 30px; height: 42px; color: white !important;">
                 LỌC DỮ LIỆU <i class="fas fa-filter"></i>
             </button>
         </form>
@@ -180,9 +176,9 @@
                 <h4>Lượng hàng theo đơn vị</h4>
                 <div style="font-size: 0.9rem; font-weight: 800; color: var(--text-primary); margin-top: 4px;">
                     {% for unit in unit_totals %}
-                        {{ unit.total_qty }} {{ unit.san_pham__don_vi_tinh__ten_dvt }}{% if not forloop.last %} | {% endif %}
+                    {{ unit.total_qty }} {{ unit.san_pham__don_vi_tinh__ten_dvt }}{% if not forloop.last %} | {% endif %}
                     {% empty %}
-                        0
+                    0
                     {% endfor %}
                 </div>
             </div>
@@ -217,7 +213,7 @@
                     <td>{{ forloop.counter }}</td>
                     <td>{{ item.goods_receipt.ngay_nhap|date:"d/m/Y H:i" }}</td>
                     <td style="font-weight: 600; color: var(--blue-700);">{{ item.goods_receipt.ma_phieu_nhap }}</td>
-                    <td>{{ item.goods_receipt.ma_don_hang_tham_chieu.nha_cung_cap.ten_ncc|default:"N/A" }}</td>
+                    <td>{{ item.goods_receipt.ma_don_hang_tham_chieu.nha_cung_cap.ten_ncc|default:"Nhập trực tiếp (Không đơn hàng)" }}</td>
                     <td>{{ item.san_pham.ten_san_pham }}</td>
                     <td class="text-right">{{ item.so_luong_thuc_nhan }}</td>
                     <td class="text-right">{{ item.don_gia|floatformat:0|intcomma }}</td>

@@ -11,7 +11,6 @@
     .page-header,
     .audit-info-card,
     .audit-log-card,
-    .note-card,
     .audit-footer {
         flex-shrink: 0;
     }
@@ -20,7 +19,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 15px;
+        margin-bottom: 8px;
     }
 
     .header-title h1 {
@@ -31,49 +30,42 @@
 
     .audit-info-card {
         background-color: #f8fafc;
-        border-radius: 12px;
-        padding: 12px 25px;
+        border-radius: 8px;
+        padding: 10px 20px;
         display: flex;
         justify-content: space-between;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
         border: 1px solid #e2e8f0;
     }
 
     .audit-info-card .info-item {
-        flex: 1 1 0;
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         align-items: center;
-        justify-content: center;
-        gap: 6px;
-        min-width: 0;
-        text-align: center;
+        gap: 8px;
     }
 
     .audit-info-card .info-item label {
-        display: block;
-        font-size: 0.7rem;
+        display: inline-block;
+        font-size: 0.75rem;
         font-weight: 700;
         color: #64748b;
         margin: 0;
         text-transform: uppercase;
-        line-height: 1.2;
     }
 
     .audit-info-card .info-item span {
-        font-size: 1rem;
+        font-size: 0.95rem;
         font-weight: 700;
         color: var(--primary-blue);
-        line-height: 1.2;
         word-break: break-word;
     }
 
-    .audit-log-card,
-    .note-card {
+    .audit-log-card {
         background-color: #f8fafc;
-        border-radius: 10px;
-        padding: 12px 20px;
-        margin-bottom: 12px;
+        border-radius: 8px;
+        padding: 8px 15px;
+        margin-bottom: 10px;
         border: 1px solid #e2e8f0;
     }
 
@@ -95,28 +87,6 @@
         min-width: 170px;
     }
 
-    .note-card label {
-        display: block;
-        font-weight: 700;
-        font-size: 0.75rem;
-        color: #64748b;
-        margin-bottom: 10px;
-        text-transform: uppercase;
-    }
-
-    .note-card textarea {
-        width: 100%;
-        min-height: 80px;
-        padding: 12px;
-        border: 1.5px solid #e2e8f0;
-        border-radius: 10px;
-        background: white;
-        font-family: inherit;
-        outline: none;
-        resize: vertical;
-    }
-
-    .note-card textarea:focus,
     .input-table:focus,
     .input-reason:focus {
         border-color: var(--primary-blue);
@@ -248,10 +218,7 @@
         </div>
     </div>
 
-    <div class="note-card">
-        <label>Ghi chú</label>
-        <textarea name="note" placeholder="Nhập ghi chú nếu cần...">{{ audit.note }}</textarea>
-    </div>
+
 
     <div class="table-scroll-container">
         <table class="data-table" style="border:none;">
@@ -266,16 +233,16 @@
                 </tr>
             </thead>
             <tbody>
-                {% for item in audit.items.all %}
+                {% for item in audit.sorted_items %}
                 <tr>
                     <td class="text-center" style="font-weight:600;">{{ item.san_pham.ma_san_pham }}</td>
                     <td class="text-left">{{ item.san_pham.ten_san_pham }}</td>
                     <td class="text-center" style="font-weight:700;">{{ item.ton_kho }}</td>
                     <td class="text-center">
-                        <input type="number" class="input-table" name="actual_{{ item.id }}" value="{{ item.so_luong_thuc_te }}">
+                        <input type="number" class="input-table input-actual" name="actual_{{ item.id }}" value="{{ item.so_luong_thuc_te }}" data-stock="{{ item.ton_kho }}">
                     </td>
                     <td class="text-center">
-                        <span class="diff-box">{{ item.chenh_lech }}</span>
+                        <span class="diff-box diff-display">{{ item.chenh_lech }}</span>
                     </td>
                     <td class="text-left">
                         <input type="text" class="input-reason" name="reason_{{ item.id }}" value="{{ item.ly_do }}" placeholder="Nhập lý do...">
@@ -296,4 +263,67 @@
         <button type="submit" class="btn-complete" name="status" value="HOAN_THANH">Cập nhật và hoàn thành</button>
     </div>
 </form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const actualInputs = document.querySelectorAll('.input-actual');
+        
+        actualInputs.forEach(function(input) {
+            const updateRow = function() {
+                const tr = input.closest('tr');
+                const diffDisplay = tr.querySelector('.diff-display');
+                const reasonInput = tr.querySelector('.input-reason');
+                
+                const stock = parseInt(input.getAttribute('data-stock'), 10) || 0;
+                const actual = parseInt(input.value, 10);
+                
+                if (isNaN(actual)) {
+                    if (diffDisplay) {
+                        diffDisplay.textContent = '';
+                        diffDisplay.style.color = 'inherit';
+                    }
+                    if (reasonInput) {
+                        reasonInput.disabled = true;
+                        reasonInput.required = false;
+                        if (!reasonInput.hasAttribute('data-initialized')) {
+                            reasonInput.value = '';
+                        }
+                    }
+                    return;
+                }
+
+                const diff = actual - stock;
+                
+                if (diffDisplay) {
+                    diffDisplay.textContent = diff;
+                    if (diff > 0) {
+                        diffDisplay.style.color = '#f59e0b';
+                    } else if (diff < 0) {
+                        diffDisplay.style.color = '#ef4444';
+                    } else {
+                        diffDisplay.style.color = 'inherit';
+                    }
+                }
+                
+                if (reasonInput) {
+                    if (diff !== 0) {
+                        reasonInput.disabled = false;
+                        reasonInput.required = true;
+                    } else {
+                        reasonInput.disabled = true;
+                        reasonInput.required = false;
+                        reasonInput.value = '';
+                    }
+                }
+                
+                reasonInput.setAttribute('data-initialized', 'true');
+            };
+            
+            updateRow();
+            input.addEventListener('input', updateRow);
+        });
+    });
+</script>
 {% endblock %}

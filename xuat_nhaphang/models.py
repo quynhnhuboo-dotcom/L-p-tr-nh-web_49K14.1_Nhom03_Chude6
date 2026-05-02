@@ -217,6 +217,7 @@ class GoodsReceipt(models.Model):
     ]
     ma_phieu_nhap = models.CharField(max_length=20, unique=True, verbose_name="Mã phiếu nhập")
     ma_don_hang_tham_chieu = models.ForeignKey(PurchaseOrder, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Đơn hàng tham chiếu")
+    nha_cung_cap = models.ForeignKey(NhaCungCap, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Nhà cung cấp")
     nguoi_lap_phieu = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Người lập phiếu")
     ngay_nhap = models.DateTimeField(default=timezone.now, verbose_name="Ngày nhập")
     trang_thai = models.CharField(max_length=20, choices=TRANG_THAI_CHOICES, default='DA_NHAP_KHO', verbose_name="Trạng thái")
@@ -260,10 +261,13 @@ class GoodsReceiptItem(models.Model):
     def save(self, *args, **kwargs):
         # Update stock when receiving goods
         if not self.pk: # Only on creation
-            self.san_pham.so_luong_ton += self.so_luong_thuc_nhan
-            # Automatically update the product's cost price to the latest received price
-            self.san_pham.don_gia_nhap = self.don_gia
-            self.san_pham.save()
+            if self.goods_receipt.trang_thai == 'DA_NHAP_KHO':
+                self.san_pham.so_luong_ton += self.so_luong_thuc_nhan
+                # Automatically update the product's cost price to the latest received price
+                self.san_pham.don_gia_nhap = self.don_gia
+                # Update the product's latest batch code
+                self.san_pham.ma_lo = self.ma_lo_san_xuat
+                self.san_pham.save()
         super().save(*args, **kwargs)
 
 class GoodsIssue(models.Model):
@@ -283,6 +287,10 @@ class GoodsIssue(models.Model):
 
     def __str__(self):
         return self.ma_phieu_xuat
+
+    @property
+    def has_delivery_order(self):
+        return hasattr(self, 'don_giao_hang')
 
     def save(self, *args, **kwargs):
         if not self.ma_phieu_xuat:

@@ -43,7 +43,7 @@ button {
 
 .btn-primary {
     background-color: var(--btn-primary);
-    color: var(--text-white);
+    color: #ffffff !important;
 }
 
 .btn-secondary {
@@ -379,7 +379,7 @@ button {
 
 .btn-search {
     background-color: var(--btn-primary);
-    color: var(--text-white);
+    color: #ffffff !important;
     border: none;
     padding: var(--btn-padding);
     border-radius: var(--btn-radius);
@@ -389,6 +389,10 @@ button {
     align-items: center;
     gap: 8px;
     transition: var(--transition);
+}
+
+.btn-search i {
+    color: #ffffff !important;
 }
 
 .btn-search:hover {

@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.db.models import Q
 from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import update_session_auth_hash
 from trangchu.permissions import ROLE_PRIORITY
 
 @login_required
@@ -15,7 +16,15 @@ def index(request):
     role = request.GET.get('role', '')
     status = request.GET.get('status', '')
 
+    from trangchu.permissions import ROLE_OWNER, get_primary_role_name
+    primary_role = get_primary_role_name(request.user)
+    is_owner = request.user.is_superuser or primary_role == ROLE_OWNER
+
     users_list = User.objects.all().order_by('-id')
+
+    # Restriction: If not owner/superuser, only see own account
+    if not is_owner:
+        users_list = users_list.filter(id=request.user.id)
 
     if ma_nd:
         # Extract numbers if they enter "U-001" or just "1"
@@ -54,6 +63,7 @@ def index(request):
     context = {
         'users': users,
         'groups': groups,
+        'is_owner': is_owner,
         'search_values': {
             'ma_nd': ma_nd,
             'username': username,
@@ -67,6 +77,12 @@ def index(request):
 
 @login_required
 def add_account(request):
+    from trangchu.permissions import ROLE_OWNER, get_primary_role_name
+    primary_role = get_primary_role_name(request.user)
+    if not (request.user.is_superuser or primary_role == ROLE_OWNER):
+        messages.error(request, "Bạn không có quyền thực hiện chức năng này!")
+        return redirect('quanlytaikhoan:index')
+
     if request.method == 'POST':
         username = request.POST.get('username')
         full_name = request.POST.get('full_name')
@@ -100,6 +116,16 @@ def add_account(request):
 @login_required
 def edit_account(request, pk):
     user = get_object_or_404(User, pk=pk)
+    
+    # Permission check: Only owner or self can edit
+    from trangchu.permissions import ROLE_OWNER, get_primary_role_name
+    primary_role = get_primary_role_name(request.user)
+    is_owner = request.user.is_superuser or primary_role == ROLE_OWNER
+    
+    if not (is_owner or request.user.id == user.id):
+        messages.error(request, "Bạn không có quyền thực hiện chức năng này!")
+        return redirect('quanlytaikhoan:index')
+
     if request.method == 'POST':
         password = request.POST.get('password')
         password_confirm = request.POST.get('password_confirm')
@@ -114,6 +140,11 @@ def edit_account(request, pk):
             
         user.set_password(password)
         user.save()
+        
+        # If user changed their own password, update session hash to keep them logged in
+        if request.user.id == user.id:
+            update_session_auth_hash(request, user)
+            
         messages.success(request, f"Đã đổi mật khẩu cho tài khoản {user.username} thành công!")
         return redirect('quanlytaikhoan:index')
     return redirect('quanlytaikhoan:index')
@@ -124,6 +155,15 @@ def delete_account(request, pk):
     
     user_to_delete = get_object_or_404(User, pk=pk)
     
+    # Permission check: Only owner can delete
+    from trangchu.permissions import ROLE_OWNER, get_primary_role_name
+    primary_role = get_primary_role_name(request.user)
+    is_owner = request.user.is_superuser or primary_role == ROLE_OWNER
+
+    if not is_owner:
+        messages.error(request, "Bạn không có quyền thực hiện chức năng này!")
+        return redirect('quanlytaikhoan:index')
+
     # 1. Don't allow deleting self
     if user_to_delete == request.user:
         messages.error(request, "Bạn không thể tự xóa chính mình!")
@@ -138,9 +178,6 @@ def delete_account(request, pk):
     if GoodsReceipt.objects.filter(nguoi_lap_phieu=user_to_delete).exists():
         messages.error(request, f"Không thể xóa tài khoản '{user_to_delete.username}' vì đã có hoạt động tạo phiếu nhập kho trong hệ thống. Hãy sử dụng chức năng 'Tạm dừng' thay vì xóa.")
         return redirect('quanlytaikhoan:index')
-    
-    # 4. Check for other activities (optional, but good for future)
-    # If there are more models, add checks here
     
     username = user_to_delete.username
     user_to_delete.delete()

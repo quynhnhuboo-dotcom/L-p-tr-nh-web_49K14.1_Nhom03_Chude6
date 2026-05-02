@@ -1,0 +1,65 @@
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="editModalTitle">Cập nhật tài khoản</h2>
+            <button class="close-modal" onclick="closeModal('editModal')">&times;</button>
+        </div>
+        <form method="POST" id="editForm">
+            {% csrf_token %}
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Họ và tên</label>
+                    <input type="text" id="edit_full_name" readonly style="background: #f1f5f9; color: #64748b;">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Tên đăng nhập</label>
+                        <input type="text" id="edit_username" readonly style="background: #f1f5f9; color: #64748b;">
+                    </div>
+                    <div class="form-group">
+                        <label>Vai trò</label>
+                        <input type="text" id="edit_role_name" readonly style="background: #f1f5f9; color: #64748b;">
+                    </div>
+                </div>
+                <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Mật khẩu mới</label>
+                        <input type="password" name="password" required placeholder="Nhập mật khẩu mới">
+                    </div>
+                    <div class="form-group">
+                        <label>Nhập lại mật khẩu mới</label>
+                        <input type="password" name="password_confirm" required placeholder="Xác nhận lại">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('editModal')">HỦY</button>
+                <button type="submit" class="btn btn-primary" style="color: white !important;">CẬP NHẬT</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditModal(pk, username, first_name, last_name, role_name) {
+        document.getElementById('edit_username').value = username;
+        document.getElementById('edit_full_name').value = first_name || last_name;
+        document.getElementById('edit_role_name').value = role_name || 'Chưa phân quyền';
+        
+        // Update title if it's the user's own account
+        const currentUserId = "{{ request.user.id }}";
+        const titleEl = document.getElementById('editModalTitle');
+        if (pk == currentUserId) {
+            titleEl.textContent = 'Đổi mật khẩu cá nhân';
+        } else {
+            titleEl.textContent = 'Cập nhật tài khoản';
+        }
+        
+        // Construct the URL safely using the base path
+        const baseUrl = "{% url 'quanlytaikhoan:index' %}";
+        document.getElementById('editForm').action = `${baseUrl}edit/${pk}/`;
+        document.getElementById('editModal').classList.add('active');
+    }
+</script>

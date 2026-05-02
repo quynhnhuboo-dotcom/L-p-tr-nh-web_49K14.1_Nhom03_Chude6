@@ -337,11 +337,13 @@
             <div class="results-inner">
                 <div class="info-card">
                     <h3>CHI TIẾT VẬN ĐƠN</h3>
-                    <div class="data-row"><span class="data-label">Mã vận đơn:</span><span class="data-val" id="resId"></span></div>
+                    <div class="data-row"><span class="data-label">Mã đơn hàng:</span><span class="data-val" id="resId"></span></div>
                     <div class="data-row"><span class="data-label">Người nhận hàng:</span><span class="data-val" id="resName"></span></div>
-                    <div class="data-row"><span class="data-label">Trạng thái hiện tại:</span><span class="data-val" id="resStatus" style="color: #10b981;"></span></div>
-                    <div class="data-row"><span class="data-label">Ngày tạo phiếu:</span><span class="data-val" id="resDate"></span></div>
+                    <div class="data-row"><span class="data-label">Số điện thoại:</span><span class="data-val" id="resPhone"></span></div>
+                    <div class="data-row"><span class="data-label">Địa chỉ giao hàng:</span><span class="data-val" id="resAddress"></span></div>
+                    <div class="data-row"><span class="data-label">Ngày đặt hàng:</span><span class="data-val" id="resDate"></span></div>
                     <div class="data-row"><span class="data-label">Dự kiến giao:</span><span class="data-val" id="resExpect"></span></div>
+                    <div class="data-row"><span class="data-label">Tình trạng hiện tại:</span><span class="data-val" id="resStatus" style="font-size:1.05rem;"></span></div>
                 </div>
                 <div class="info-card">
                     <h3>HÀNH TRÌNH DI CHUYỂN</h3>
@@ -363,51 +365,80 @@
     </footer>
 
     <script>
-        const mockData = {
-            "0324135564": {
-                id: "0324135564",
-                name: "Nguyễn Văn B - Phong Thái",
-                status: "Đang giao hàng",
-                date: "28/04/2026",
-                expect: "30/04/2026",
-                timeline: [
-                    { name: "Đang giao hàng tận nơi", time: "29/04/2026 10:00", active: true },
-                    { name: "Đã rời trung tâm khai thác Huế", time: "28/04/2026 16:30", active: false },
-                    { name: "Đã tiếp nhận yêu cầu gửi hàng", time: "28/04/2026 14:00", active: false }
-                ]
-            }
-        };
-
         const input = document.getElementById('billInput');
         const overlay = document.getElementById('resultsOverlay');
         const toast = document.getElementById('toastError');
 
-        function performTrack() {
+        async function performTrack() {
             const val = input.value.trim();
-            if (mockData[val]) {
-                toast.style.display = 'none';
-                overlay.style.display = 'block';
-                const d = mockData[val];
-                document.getElementById('resId').innerText = d.id;
-                document.getElementById('resName').innerText = d.name;
-                document.getElementById('resStatus').innerText = d.status;
-                document.getElementById('resDate').innerText = d.date;
-                document.getElementById('resExpect').innerText = d.expect;
-
-                const tHtml = d.timeline.map(item => `
-                    <div class="timeline-step ${item.active ? 'active' : ''}">
-                        <div class="step-header">
-                            <span class="step-title">${item.name}</span>
-                            <span class="step-date">${item.time}</span>
-                        </div>
-                    </div>
-                `).join('');
-                document.getElementById('resTimeline').innerHTML = tHtml;
-            } else {
-                overlay.style.display = 'none';
-                toast.style.display = 'block';
-                setTimeout(() => { toast.style.display = 'none'; }, 3000);
+            if (!val) {
+                showToast('Vui lòng nhập mã đơn hàng!');
+                return;
             }
+
+            // Show loading state
+            const btn = document.querySelector('.btn-track-submit');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tìm...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`/api/tra-cuu-don-hang/?ma_don=${encodeURIComponent(val)}`);
+                const data = await res.json();
+
+                if (data.found) {
+                    toast.style.display = 'none';
+
+                    // Status color mapping
+                    const statusColors = {
+                        'CHO_XU_LY': '#f59e0b',
+                        'DA_XUAT_1_PHAN': '#3b82f6',
+                        'DA_XUAT': '#10b981',
+                        'DA_XUAT_KHO': '#0369a1',
+                        'DANG_GIAO': '#f97316',
+                        'DA_GIAO': '#10b981',
+                        'HUY': '#ef4444',
+                    };
+                    const color = statusColors[data.trang_thai_code] || '#64748b';
+
+                    document.getElementById('resId').innerText = data.ma_don;
+                    document.getElementById('resName').innerText = data.ten_khach_hang;
+                    document.getElementById('resStatus').innerText = data.trang_thai;
+                    document.getElementById('resStatus').style.color = color;
+                    document.getElementById('resDate').innerText = data.ngay_dat;
+                    document.getElementById('resExpect').innerText = data.ngay_du_kien_giao;
+
+                    // Additional info rows
+                    document.getElementById('resPhone').innerText = data.so_dien_thoai || '—';
+                    document.getElementById('resAddress').innerText = data.dia_chi || '—';
+
+                    // Render timeline
+                    const tHtml = data.timeline.map(item => `
+                        <div class="timeline-step ${item.active ? 'active' : ''}">
+                            <div class="step-header">
+                                <span class="step-title" style="color: ${item.active ? color : '#1e293b'};">${item.title}</span>
+                                <span class="step-date">${item.time}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                    document.getElementById('resTimeline').innerHTML = tHtml;
+
+                    overlay.style.display = 'block';
+                } else {
+                    overlay.style.display = 'none';
+                    showToast(data.error || 'Mã đơn hàng không hợp lệ!');
+                }
+            } catch (err) {
+                showToast('Lỗi kết nối. Vui lòng thử lại!');
+            } finally {
+                btn.innerHTML = 'TRA CỨU';
+                btn.disabled = false;
+            }
+        }
+
+        function showToast(msg) {
+            toast.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${msg}`;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 4000);
         }
 
         input.addEventListener('keypress', (e) => {

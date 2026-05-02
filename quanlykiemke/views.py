@@ -21,7 +21,7 @@ def index(request):
     if status:
         audits_qs = audits_qs.filter(status=status)
 
-    paginator = Paginator(audits_qs, 6)
+    paginator = Paginator(audits_qs, 5)
     page_number = request.GET.get("page")
     audits = paginator.get_page(page_number)
 
@@ -40,6 +40,11 @@ def index(request):
 
 @login_required
 def create_audit(request):
+    draft_audit = AuditRecord.objects.filter(status=AuditRecord.STATUS_DRAFT).first()
+    if draft_audit:
+        messages.warning(request, "Hệ thống chỉ cho phép tồn tại 1 phiếu kiểm kê lưu tạm. Vui lòng hoàn thành phiếu này trước khi tạo phiếu mới.")
+        return redirect("quanlykiemke:edit", audit_id=draft_audit.ma_phieu_kiem_ke)
+
     products = SanPham.objects.order_by("ma_san_pham")
     if request.method == "POST":
         status = request.POST.get("status", AuditRecord.STATUS_DRAFT)
@@ -68,7 +73,11 @@ def create_audit(request):
                     ly_do=reason,
                 )
 
-        messages.success(request, f"Da tao phieu kiem ke {audit.ma_phieu_kiem_ke}.")
+                if status == AuditRecord.STATUS_COMPLETED:
+                    product.so_luong_ton = actual_qty
+                    product.save(update_fields=['so_luong_ton'])
+
+        messages.success(request, f"Đã tạo phiếu kiểm kê {audit.ma_phieu_kiem_ke}.")
         if audit.status == AuditRecord.STATUS_COMPLETED:
             return redirect("quanlykiemke:view", audit_id=audit.ma_phieu_kiem_ke)
         return redirect("quanlykiemke:edit", audit_id=audit.ma_phieu_kiem_ke)
@@ -91,6 +100,9 @@ def view_audit(request, audit_id):
         AuditRecord.objects.select_related("created_by").prefetch_related("items__san_pham"),
         ma_phieu_kiem_ke=audit_id,
     )
+    items = list(audit.items.all())
+    items.sort(key=lambda x: (0 if x.so_luong_thuc_te != x.ton_kho else 1, x.san_pham.ma_san_pham))
+    audit.sorted_items = items
     return render(request, "quanlykiemke/view_audit.html", {"audit": audit})
 
 
@@ -100,6 +112,11 @@ def edit_audit(request, audit_id):
         AuditRecord.objects.select_related("created_by").prefetch_related("items__san_pham"),
         ma_phieu_kiem_ke=audit_id,
     )
+
+    if audit.status == AuditRecord.STATUS_COMPLETED:
+        messages.error(request, "Phiếu kiểm kê đã hoàn thành, không thể chỉnh sửa.")
+        return redirect("quanlykiemke:view", audit_id=audit.ma_phieu_kiem_ke)
+
     if request.method == "POST":
         status = request.POST.get("status", audit.status)
         if status not in {AuditRecord.STATUS_DRAFT, AuditRecord.STATUS_COMPLETED}:
@@ -122,9 +139,17 @@ def edit_audit(request, audit_id):
                 item.ly_do = reason
                 item.save(update_fields=["so_luong_thuc_te", "ly_do"])
 
-        messages.success(request, f"Da cap nhat phieu kiem ke {audit.ma_phieu_kiem_ke}.")
+                if status == AuditRecord.STATUS_COMPLETED:
+                    item.san_pham.so_luong_ton = actual_qty
+                    item.san_pham.save(update_fields=['so_luong_ton'])
+
+        messages.success(request, f"Đã cập nhật phiếu kiểm kê {audit.ma_phieu_kiem_ke}.")
         if audit.status == AuditRecord.STATUS_COMPLETED:
             return redirect("quanlykiemke:view", audit_id=audit.ma_phieu_kiem_ke)
         return redirect("quanlykiemke:edit", audit_id=audit.ma_phieu_kiem_ke)
+
+    items = list(audit.items.all())
+    items.sort(key=lambda x: (0 if x.so_luong_thuc_te != x.ton_kho else 1, x.san_pham.ma_san_pham))
+    audit.sorted_items = items
 
     return render(request, "quanlykiemke/edit_audit.html", {"audit": audit})

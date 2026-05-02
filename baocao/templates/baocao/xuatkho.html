@@ -6,27 +6,114 @@
 
 {% block extra_css %}
 <style>
-    .report-container { display: flex; flex-direction: column; gap: 20px; }
-    .report-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-    .report-title h1 { font-size: 1.5rem; font-weight: 800; color: var(--blue-700); margin: 0; }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .stat-card { background: white; padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 15px; border: 1px solid var(--table-border); }
-    .stat-icon { width: 50px; height: 50px; background: #fff1f2; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #be123c; }
-    .stat-info h4 { margin: 0; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
-    .stat-info .value { font-size: 1.4rem; font-weight: 800; color: var(--text-primary); margin-top: 4px; display: block; }
-    .filter-card { background: white; padding: 15px 25px; border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--table-border); }
-    .filter-form { display: flex; align-items: flex-end; gap: 15px; }
-    .form-group { flex: 1; }
-    .form-group label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; }
-    .table-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow-md); border: 1px solid var(--table-border); overflow: hidden; }
+    .report-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+    }
+
+    .report-title h1 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--blue-700);
+        margin: 0;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        border: 1px solid var(--table-border);
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        background: #fff1f2;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: #be123c;
+    }
+
+    .stat-info h4 {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-info .value {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin-top: 4px;
+        display: block;
+    }
+
+    .filter-card {
+        background: white;
+        padding: 15px 25px;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--table-border);
+    }
+
+    .filter-form {
+        display: flex;
+        align-items: flex-end;
+        gap: 15px;
+    }
+
+    .form-group {
+        flex: 1;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        margin-bottom: 6px;
+        text-transform: uppercase;
+    }
+
+    .table-card {
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--table-border);
+        overflow: hidden;
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="report-container">
     <div class="report-header">
-        <div class="report-title"><h1>BÁO CÁO XUẤT KHO</h1></div>
-        <div class="report-actions"><button onclick="window.print()" class="btn btn-outline"><i class="fas fa-print"></i> IN BÁO CÁO</button></div>
+        <div class="report-title">
+            <h1>BÁO CÁO XUẤT KHO</h1>
+        </div>
     </div>
 
     <div class="filter-card">
@@ -41,16 +128,22 @@
                     <option value="this_year" {% if quick_filter == 'this_year' %}selected{% endif %}>Năm nay</option>
                 </select>
             </div>
-            <div class="form-group"><label>Từ ngày</label><input type="date" name="start_date" class="form-control" value="{{ start_date }}"></div>
-            <div class="form-group"><label>Đến ngày</label><input type="date" name="end_date" class="form-control" value="{{ end_date }}"></div>
-            <button type="submit" class="btn btn-primary" style="padding: 10px 30px; height: 42px; color: white !important;">LỌC <i class="fas fa-filter"></i></button>
+            <div class="form-group"><label>Từ ngày</label><input type="date" name="start_date" class="form-control"
+                    value="{{ start_date }}"></div>
+            <div class="form-group"><label>Đến ngày</label><input type="date" name="end_date" class="form-control"
+                    value="{{ end_date }}"></div>
+            <button type="submit" class="btn btn-primary"
+                style="padding: 10px 30px; height: 42px; color: white !important;">LỌC DỮ LIỆU <i
+                    class="fas fa-filter"></i></button>
         </form>
     </div>
 
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-file-export"></i></div>
-            <div class="stat-info"><h4>Tổng số phiếu xuất</h4><span class="value">{{ total_orders }}</span></div>
+            <div class="stat-info">
+                <h4>Tổng số phiếu xuất</h4><span class="value">{{ total_orders }}</span>
+            </div>
         </div>
         <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-box-open"></i></div>
@@ -58,16 +151,19 @@
                 <h4>Lượng hàng theo đơn vị</h4>
                 <div style="font-size: 0.9rem; font-weight: 800; color: var(--text-primary); margin-top: 4px;">
                     {% for unit in unit_totals %}
-                        {{ unit.total_qty }} {{ unit.san_pham__don_vi_tinh__ten_dvt }}{% if not forloop.last %} | {% endif %}
+                    {{ unit.total_qty }} {{ unit.san_pham__don_vi_tinh__ten_dvt }}{% if not forloop.last %} | {% endif %}
                     {% empty %}
-                        0
+                    0
                     {% endfor %}
                 </div>
             </div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon" style="background: #fdf2f8; color: #db2777;"><i class="fas fa-money-bill-wave"></i></div>
-            <div class="stat-info"><h4>Tổng giá trị xuất</h4><span class="value">{{ total_value|floatformat:0|intcomma }} VNĐ</span></div>
+            <div class="stat-icon" style="background: #fdf2f8; color: #db2777;"><i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-info">
+                <h4>Tổng giá trị xuất</h4><span class="value">{{ total_value|floatformat:0|intcomma }} VNĐ</span>
+            </div>
         </div>
     </div>
 
@@ -95,10 +191,14 @@
                     <td>{{ item.goods_issue.get_ly_do_xuat_display }}</td>
                     <td>{{ item.san_pham.ten_san_pham }}</td>
                     <td class="text-right">{{ item.so_luong_xuat }}</td>
-                    <td class="text-right" style="font-weight: 700;">{{ item.total_item_value|floatformat:0|intcomma }}</td>
+                    <td class="text-right" style="font-weight: 700;">{{ item.total_item_value|floatformat:0|intcomma }}
+                    </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="8" class="text-center" style="padding: 40px; color: var(--text-secondary);">Không có dữ liệu xuất kho.</td></tr>
+                <tr>
+                    <td colspan="8" class="text-center" style="padding: 40px; color: var(--text-secondary);">Không có dữ
+                        liệu xuất kho.</td>
+                </tr>
                 {% endfor %}
             </tbody>
         </table>

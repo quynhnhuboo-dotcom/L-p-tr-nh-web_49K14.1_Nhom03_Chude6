@@ -9,16 +9,31 @@
         --primary-navy: var(--primary);
         --border-color: var(--border-color);
         --bg-light: var(--bg-page);
-        --success-green: var(--success);
+        --success-green: #16a34a;
     }
 
     .detail-container {
         width: 100%;
-        padding: 0; /* Let main-content padding handle it or use local */
         background: transparent;
-        height: auto;
+        min-height: calc(100vh - 120px);
         display: flex;
         flex-direction: column;
+    }
+
+    .section-card.flex-grow {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .table-scroll-container {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: auto;
+        min-height: 300px;
+        margin-top: 10px;
     }
 
     .detail-header {
@@ -42,8 +57,8 @@
     .section-card {
         background: white;
         border-radius: var(--radius);
-        padding: 25px;
-        margin-bottom: 25px;
+        padding: 15px 20px;
+        margin-bottom: 15px;
         box-shadow: var(--shadow-md);
         border: none;
     }
@@ -52,10 +67,10 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        margin-bottom: 25px;
+        margin-bottom: 15px;
         color: var(--text-main);
         border-bottom: 1px solid var(--border-color);
-        padding-bottom: 15px;
+        padding-bottom: 8px;
     }
 
     .section-title i { color: var(--primary); font-size: 1.2rem; }
@@ -76,25 +91,27 @@
     .input-group label {
         font-size: 0.7rem;
         font-weight: 800;
-        color: var(--text-muted);
+        color: #64748b;
         text-transform: uppercase;
         letter-spacing: 0.5px;
+        margin-bottom: 2px;
     }
 
     .input-group input, .input-group select, .input-group textarea {
-        padding: 10px 14px;
-        border: 1.5px solid var(--border-color);
-        border-radius: var(--radius);
-        font-size: 0.9rem;
+        padding: 12px 16px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 1.1rem;
         width: 100%;
         font-family: inherit;
-        background: #fcfdfe;
+        background: #ffffff;
         transition: all 0.2s;
+        outline: none;
     }
-    .input-group input:focus { 
-        border-color: var(--primary); 
-        background: #fff;
-        box-shadow: 0 0 0 3px rgba(27, 38, 104, 0.05);
+    
+    .input-group input:focus, .input-group select:focus, .input-group textarea:focus { 
+        border-color: #3b82f6; 
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
     }
 
     .product-table th {
@@ -113,11 +130,7 @@
         vertical-align: middle;
     }
 
-    .input-group input:focus, .input-group select:focus, .input-group textarea:focus { 
-        border-color: var(--success-green); 
-        box-shadow: 0 0 0 3px rgba(86, 171, 47, 0.1);
-    }
-    .input-group input[readonly] { background-color: #f1f5f9; cursor: not-allowed; }
+    .input-group input[readonly] { background-color: #f8fafc; cursor: not-allowed; color: #64748b; }
 
     .product-table {
         width: 100%;
@@ -137,16 +150,37 @@
     .product-table td {
         padding: 12px 10px;
         border-bottom: 1px solid #f1f5f9;
-        font-size: 0.9rem;
+        font-size: 1rem;
         vertical-align: middle;
     }
 
+    /* Chữ trong các ô select/input của từng dòng hàng hóa */
+    .product-table td select,
+    .product-table td input[type="text"],
+    .product-table td input[type="number"] {
+        font-size: 1rem;
+        padding: 8px 12px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 6px;
+        width: 100%;
+        font-family: inherit;
+        background: #fff;
+    }
+
+    .product-table td select:focus,
+    .product-table td input:focus {
+        border-color: #3b82f6;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
     .qty-input {
-        width: 70px;
-        padding: 5px;
+        width: 70px !important;
+        padding: 8px 5px !important;
         text-align: center;
         border: 1.5px solid #e2e8f0;
         border-radius: 6px;
+        font-size: 1rem !important;
     }
 
     .footer-actions {
@@ -157,12 +191,12 @@
         padding: 12px 25px;
         border-radius: 12px;
         border: 1px solid var(--border-color);
-        margin-top: 0px;
+        margin-top: 15px;
         flex-shrink: 0;
     }
 
     .btn-save {
-        background: var(--success-green);
+        background: #0000aa;
         color: white;
         padding: 10px 40px;
         border-radius: 8px;
@@ -213,19 +247,19 @@
                 <h3>Thông tin chung</h3>
             </div>
             
-            <div class="info-inner-box" style="padding: 10px 20px;">
-                <div class="info-grid" style="gap: 10px 40px;">
+            <div class="info-inner-box" style="padding: 0px;">
+                <div class="info-grid" style="gap: 15px;">
                     <div class="input-group">
                         <label>Nguồn nhận</label>
-                        <input type="text" name="khach_hang" value="{{ order.ten_khach_hang }}">
+                        <input type="text" name="khach_hang" value="{{ order.ten_khach_hang }}" placeholder="Nhập tên khách hàng...">
                     </div>
                     <div class="input-group">
                         <label>Mã phiếu</label>
-                        <input type="text" value="Tự động tạo" readonly style="background: #f1f5f9; font-weight: 700;">
+                        <input type="text" value="Tự động tạo khi xuất kho" readonly>
                     </div>
                     <div class="input-group">
                         <label>Mã đơn</label>
-                        <input type="text" name="ma_don_tham_chieu" value="{{ order.ma_don }}" readonly style="background: #f1f5f9; font-weight: 700;">
+                        <input type="text" name="ma_don_tham_chieu" value="{{ order.ma_don|default:'Tự động tạo' }}" readonly>
                     </div>
                     <div class="input-group">
                         <label>Ngày xuất</label>
@@ -233,19 +267,19 @@
                     </div>
                     <div class="input-group">
                         <label>Số điện thoại</label>
-                        <input type="text" name="so_dien_thoai" value="{{ order.so_dien_thoai }}">
+                        <input type="text" name="so_dien_thoai" value="{{ order.so_dien_thoai }}" placeholder="09xx xxx xxx">
                     </div>
                     <div class="input-group">
                         <label>Dự kiến giao</label>
                         <input type="date" name="du_kien_giao" value="{{ today|date:'Y-m-d' }}">
                     </div>
-                    <div class="input-group">
+                    <div class="input-group" style="grid-column: span 2;">
                         <label>Địa chỉ</label>
-                        <textarea name="dia_chi" rows="1" style="resize: none;">{{ order.dia_chi }}</textarea>
+                        <input type="text" name="dia_chi" value="{{ order.dia_chi }}" placeholder="Địa chỉ giao hàng...">
                     </div>
-                    <div class="input-group">
-                        <label>Lý do xuất</label>
-                        <textarea name="ly_do_xuat" rows="1" style="resize: none;">Xuất kho cho đơn hàng {{ order.ma_don }}</textarea>
+                    <div class="input-group" style="grid-column: span 1;">
+                        <label>Lý do xuất (Ghi chú)</label>
+                        <input type="text" name="ly_do_xuat" value="Xuất kho cho đơn hàng {{ order.ma_don }}" placeholder="Ghi chú thêm...">
                     </div>
                 </div>
             </div>
@@ -253,14 +287,16 @@
 
         <!-- Danh sách hàng hóa -->
         <div class="section-card flex-grow">
-            <div class="section-title" style="justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <i class="fas fa-boxes"></i>
-                    <h3>Danh sách hàng hóa xuất kho</h3>
+            <div class="section-title">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-boxes"></i>
+                        <h3>Danh sách hàng hóa xuất kho</h3>
+                    </div>
+                    <button type="button" class="btn-add-row" onclick="addNewRow()" style="background: #22c55e; color: white; border: none; padding: 6px 18px; border-radius: 50px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s; box-shadow: 0 2px 6px rgba(34, 197, 94, 0.2);">
+                        <i class="fas fa-plus-circle"></i> THÊM SẢN PHẨM
+                    </button>
                 </div>
-                <button type="button" class="btn-add-row" onclick="addNewRow()" style="background: var(--primary-navy); color: white; border: none; padding: 6px 15px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                    <i class="fas fa-plus"></i> THÊM HÀNG
-                </button>
             </div>
 
             <div class="table-scroll-container">
@@ -269,10 +305,10 @@
                         <tr>
                             <th width="40">STT</th>
                             <th width="40"></th>
-                            <th width="120">Mã hàng</th>
-                            <th>Tên hàng hóa</th>
-                            <th width="120">Mã màu</th>
-                            <th width="80">ĐVT</th>
+                            <th>Tên dòng sơn</th>
+                            <th width="180">Tên màu</th>
+                            <th width="100">ĐVT</th>
+                            <th width="120">Quy cách</th>
                             <th width="100" class="text-center">Số lượng</th>
                             <th width="120">Đơn giá</th>
                             <th width="150" class="text-right">Thành tiền</th>
@@ -280,35 +316,37 @@
                     </thead>
                     <tbody id="productListBody">
                         {% for item in order.items.all %}
-                        <tr>
+                        <tr class="product-row">
                             <td class="stt">{{ forloop.counter|stringformat:"02d" }}</td>
                             <td class="text-center">
-                                <button type="button" onclick="removeRow(this)" style="background:rgba(239, 68, 68, 0.1); border:none; color:#ef4444; width: 30px; height: 30px; border-radius: 50%; cursor:pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;" title="Xóa dòng" onmouseover="this.style.background='rgba(239, 68, 68, 0.2)'" onmouseout="this.style.background='rgba(239, 68, 68, 0.1)'">
+                                <button type="button" onclick="removeRow(this)" style="background:rgba(239, 68, 68, 0.1); border:none; color:#ef4444; width: 30px; height: 30px; border-radius: 50%; cursor:pointer; display: flex; align-items: center; justify-content: center;" title="Xóa dòng">
                                     <i class="fas fa-times" style="font-size: 0.9rem;"></i>
                                 </button>
                             </td>
-                            <td style="font-weight: 700; color: #475569;">
-                                {{ item.san_pham.ma_san_pham }}
+                            <td>
+                                <input type="text" class="form-input" value="{{ item.san_pham.dong_san_pham.ten_dong }}" readonly>
                                 <input type="hidden" name="san_pham_id[]" value="{{ item.san_pham.id }}">
                             </td>
                             <td>
-                                <strong style="color: #1e293b;">{{ item.san_pham.ten_san_pham }}</strong>
-                                <span style="display: block; font-size: 0.75rem; color: #94a3b8;">{{ item.san_pham.loai_son.ten_loai }} - {{ item.san_pham.dung_tich.ten_dung_tich }}</span>
+                                <input type="text" class="form-input" value="{{ item.san_pham.mau_son.ten_mau }}" readonly title="{{ item.san_pham.mau_son.ma_mau }}">
+                                <input type="hidden" name="ma_mau[]" value="{{ item.san_pham.mau_son.ma_mau|default:'N/A' }}">
                             </td>
                             <td>
-                                <input type="text" name="ma_mau[]" value="{{ item.san_pham.mau_son.ma_mau }}" readonly style="border:none; background:transparent; font-weight:600;">
+                                <input type="text" class="form-input" value="{{ item.san_pham.dung_tich.ten_dung_tich }}" readonly>
                             </td>
-                            <td>{{ item.san_pham.don_vi_tinh.ten_dvt }}</td>
+                            <td>
+                                <input type="text" class="form-input" value="{{ item.san_pham.don_vi_tinh.ten_dvt }}" readonly>
+                            </td>
                             <td class="text-center">
                                 <input type="number" name="so_luong[]" class="qty-input" value="{{ item.so_luong|floatformat:0 }}" oninput="updateRowTotal(this)">
                             </td>
                             <td>
-                                <input type="number" name="don_gia[]" value="{{ item.don_gia|floatformat:0 }}" readonly style="border:none; background:transparent; width: 100px; font-weight: 700;">
+                                <input type="number" name="don_gia[]" value="{{ item.don_gia|floatformat:0 }}" readonly class="form-input" style="font-weight: 700;">
+                                <input type="hidden" name="chiet_khau[]" value="0">
                             </td>
-                            <td class="text-right row-total" style="font-weight: 800; font-size: 1rem; color: #1e293b;">
+                            <td class="text-right row-total" style="font-weight: 800; font-size: 1.3rem; color: #1e293b;">
                                 {{ item.thanh_tien|floatformat:0 }}
                             </td>
-                            <input type="hidden" name="chiet_khau[]" value="0">
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -328,7 +366,7 @@
                     <span class="value" id="grandTotal">0</span> <span style="font-weight: 800; font-size: 1.2rem; color: var(--success-green);">đ</span>
                 </div>
                 <button type="submit" class="btn-save">
-                    <i class="fas fa-check-circle"></i> HOÀN TẤT XUẤT KHO
+                    <i class="fas fa-save"></i> LƯU PHIẾU XUẤT
                 </button>
             </div>
         </div>
@@ -336,6 +374,8 @@
 </div>
 
 <script>
+    const allProducts = {{ products_json|safe }};
+
     function updateRowTotal(input) {
         const row = input.closest('tr');
         const price = parseFloat(row.querySelector('input[name="don_gia[]"]').value) || 0;
@@ -379,61 +419,150 @@
         const tbody = document.getElementById('productListBody');
         const rowCount = tbody.rows.length;
         const newRow = document.createElement('tr');
+        newRow.className = 'product-row';
         
         newRow.innerHTML = `
             <td class="stt">${(rowCount + 1).toString().padStart(2, '0')}</td>
             <td class="text-center">
-                <button type="button" onclick="removeRow(this)" style="background:rgba(239, 68, 68, 0.1); border:none; color:#ef4444; width: 30px; height: 30px; border-radius: 50%; cursor:pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;" title="Xóa dòng">
+                <button type="button" onclick="removeRow(this)" style="background:rgba(239, 68, 68, 0.1); border:none; color:#ef4444; width: 30px; height: 30px; border-radius: 50%; cursor:pointer; display: flex; align-items: center; justify-content: center;" title="Xóa dòng">
                     <i class="fas fa-times" style="font-size: 0.9rem;"></i>
                 </button>
             </td>
             <td>
-                <input type="text" class="ma-hang-input" readonly style="border:none; background:transparent; font-weight:700; width:100%;">
+                <select class="form-input dong-select" onchange="filterColors(this)">
+                    <option value="">-- Chọn dòng sơn --</option>
+                    {% for d in dong_san_phams %}
+                    <option value="{{ d.id }}">{{ d.ten_dong }}</option>
+                    {% endfor %}
+                </select>
+                <input type="hidden" name="san_pham_id[]" class="san-pham-id">
             </td>
             <td>
-                <select name="san_pham_id[]" onchange="updateProductInfo(this)" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px;">
-                    <option value="">-- Chọn sản phẩm --</option>
-                    {% for sp in san_phams %}
-                    <option value="{{ sp.id }}" data-ma="{{ sp.ma_san_pham }}" data-dvt="{{ sp.don_vi_tinh.ten_dvt }}" data-gia="{{ sp.gia_ban_le|floatformat:0 }}" data-mau="{{ sp.mau_son.ma_mau }}">{{ sp.ten_san_pham }} ({{ sp.dung_tich.ten_dung_tich }})</option>
-                    {% endfor %}
+                <select class="form-input mau-select" onchange="filterCapacities(this)" disabled>
+                    <option value="">-- Chọn màu --</option>
+                </select>
+                <input type="hidden" name="ma_mau[]" class="ma-mau-input" value="N/A">
+            </td>
+            <td>
+                <select class="form-input dung-tich-select" onchange="filterPackings(this)" disabled>
+                    <option value="">-- Chọn ĐVT --</option>
                 </select>
             </td>
             <td>
-                <input type="text" name="ma_mau[]" readonly style="border:none; background:transparent; font-weight:600; width:100%;">
+                <select class="form-input dvt-select" onchange="selectProduct(this)" disabled>
+                    <option value="">-- Chọn quy cách --</option>
+                </select>
             </td>
-            <td class="dvt-cell">-</td>
             <td class="text-center">
                 <input type="number" name="so_luong[]" class="qty-input" value="1" oninput="updateRowTotal(this)">
             </td>
             <td>
-                <input type="number" name="don_gia[]" value="0" readonly style="border:none; background:transparent; width: 100px; font-weight: 700;">
+                <input type="number" name="don_gia[]" value="0" readonly class="form-input" style="font-weight: 700;">
+                <input type="hidden" name="chiet_khau[]" value="0">
             </td>
             <td class="text-right row-total" style="font-weight: 800; font-size: 1rem; color: #1e293b;">0</td>
-            <input type="hidden" name="chiet_khau[]" value="0">
         `;
         tbody.appendChild(newRow);
     }
 
-    function updateProductInfo(select) {
-        const option = select.options[select.selectedIndex];
+    function filterColors(select) {
         const row = select.closest('tr');
+        const dongId = select.value;
+        const mauSelect = row.querySelector('.mau-select');
+        const dtSelect = row.querySelector('.dung-tich-select');
+        const dvtSelect = row.querySelector('.dvt-select');
         
-        const ma = option.getAttribute('data-ma') || '';
-        const dvt = option.getAttribute('data-dvt') || '-';
-        const gia = option.getAttribute('data-gia') || '0';
-        const mau = option.getAttribute('data-mau') || '';
+        mauSelect.innerHTML = '<option value="">-- Chọn màu --</option>';
+        dtSelect.innerHTML = '<option value="">-- Chọn ĐVT --</option>';
+        dvtSelect.innerHTML = '<option value="">-- Chọn quy cách --</option>';
+        dtSelect.disabled = true;
+        dvtSelect.disabled = true;
         
-        row.querySelector('.ma-hang-input').value = ma;
-        row.querySelector('input[name="ma_mau[]"]').value = mau;
-        row.querySelector('.dvt-cell').innerText = dvt;
+        if (!dongId) {
+            mauSelect.disabled = true;
+            return;
+        }
+
+        const filtered = allProducts.filter(p => p.dong_id == dongId);
+        const uniqueColors = [...new Map(filtered.map(p => [p.mau_id, p])).values()];
+        
+        uniqueColors.forEach(p => {
+            mauSelect.innerHTML += `<option value="${p.mau_id}" data-ma="${p.mau_ma}">${p.mau_ten}</option>`;
+        });
+        
+        mauSelect.disabled = false;
+    }
+
+    function filterCapacities(select) {
+        const row = select.closest('tr');
+        const dongId = row.querySelector('.dong-select').value;
+        const mauId = select.value;
+        const dtSelect = row.querySelector('.dung-tich-select');
+        
+        dtSelect.innerHTML = '<option value="">-- Chọn ĐVT --</option>';
+        row.querySelector('.dvt-select').innerHTML = '<option value="">-- Chọn quy cách --</option>';
+        row.querySelector('.dvt-select').disabled = true;
+
+        if (!mauId) {
+            dtSelect.disabled = true;
+            row.querySelector('.ma-mau-input').value = 'N/A';
+            return;
+        }
+
+        const selectedOption = select.options[select.selectedIndex];
+        row.querySelector('.ma-mau-input').value = selectedOption.getAttribute('data-ma') || 'N/A';
+
+        const filtered = allProducts.filter(p => p.dong_id == dongId && p.mau_id == mauId);
+        const uniqueDT = [...new Map(filtered.map(p => [p.dung_tich_id, p])).values()];
+        
+        uniqueDT.forEach(p => {
+            dtSelect.innerHTML += `<option value="${p.dung_tich_id}">${p.dung_tich_ten}</option>`;
+        });
+        
+        dtSelect.disabled = false;
+    }
+
+    function filterPackings(select) {
+        const row = select.closest('tr');
+        const dongId = row.querySelector('.dong-select').value;
+        const mauId = row.querySelector('.mau-select').value;
+        const dtId = select.value;
+        const dvtSelect = row.querySelector('.dvt-select');
+        
+        dvtSelect.innerHTML = '<option value="">-- Chọn quy cách --</option>';
+
+        if (!dtId) {
+            dvtSelect.disabled = true;
+            return;
+        }
+
+        const filtered = allProducts.filter(p => p.dong_id == dongId && p.mau_id == mauId && p.dung_tich_id == dtId);
+        
+        filtered.forEach(p => {
+            dvtSelect.innerHTML += `<option value="${p.dvt_id}" data-pid="${p.id}" data-gia="${p.gia}">${p.dvt_ten}</option>`;
+        });
+        
+        dvtSelect.disabled = false;
+    }
+
+    function selectProduct(select) {
+        const row = select.closest('tr');
+        const selectedOption = select.options[select.selectedIndex];
+        const pid = selectedOption.getAttribute('data-pid');
+        const gia = selectedOption.getAttribute('data-gia') || 0;
+        
+        row.querySelector('.san-pham-id').value = pid;
         row.querySelector('input[name="don_gia[]"]').value = gia;
         
         updateRowTotal(row.querySelector('input[name="so_luong[]"]'));
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+        // Tính toán lại thành tiền cho từng dòng
+        document.querySelectorAll('.qty-input').forEach(input => {
+            updateRowTotal(input);
+        });
         calculateGrandTotal();
-        // If it's a new manual entry, add one row by default
         {% if not order %}
         addNewRow();
         {% endif %}

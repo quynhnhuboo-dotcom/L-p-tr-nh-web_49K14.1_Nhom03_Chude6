@@ -212,6 +212,9 @@ def tonkho(request):
             Q(ma_san_pham__icontains=q)
         )
     
+    if batch:
+        products = products.filter(ma_lo__icontains=batch)
+    
     inventory_data = []
     for p in products:
         status = "An toàn"

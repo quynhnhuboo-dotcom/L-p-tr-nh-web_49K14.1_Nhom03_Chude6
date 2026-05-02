@@ -143,7 +143,7 @@
     </a>
 </div>
 
-<form method="POST" enctype="multipart/form-data" id="main-receipt-form" style="display: flex; flex-direction: column; flex: 1; overflow: hidden;">
+<form method="POST" enctype="multipart/form-data" id="main-receipt-form" style="display: flex; flex-direction: column; flex: 1; overflow: hidden; min-width: 0;">
     {% csrf_token %}
     <div class="main-layout">
         <!-- Left Side: Header Info & Table -->
@@ -192,26 +192,24 @@
                 <div class="table-wrapper">
                     <table class="product-table" id="receipt-items-table">
                         <colgroup>
-                            <col style="width: 230px;">
-                            <col style="width: 110px;">
+                            <col style="width: 200px;">
                             <col style="width: 140px;">
-                            <col style="width: 130px;">
-                            <col style="width: 160px;">
+                            <col style="width: 100px;">
+                            <col style="width: 100px;">
+                            <col style="width: 120px;">
+                            <col style="width: 120px;">
+                            <col style="width: 120px;">
+                            <col style="width: 60px;">
                             <col style="width: 110px;">
-                            <col style="width: 145px;">
-                            <col style="width: 145px;">
-                            <col style="width: 65px;">
-                            <col style="width: 125px;">
-                            <col style="width: 135px;">
+                            <col style="width: 120px;">
                             <col style="width: 35px;">
                         </colgroup>
                         <thead>
                             <tr>
-                                <th>Tên sản phẩm</th>
-                                <th>Mã màu</th>
+                                <th>Dòng sản phẩm</th>
                                 <th>Tên màu</th>
-                                <th>Loại sơn</th>
-                                <th>Dung tích / ĐVT</th>
+                                <th>ĐVT</th>
+                                <th>Quy cách</th>
                                 <th>Mã lô</th>
                                 <th>Ngày SX</th>
                                 <th>Hạn SD</th>
@@ -222,51 +220,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="receipt-item-row">
-                                <td>
-                                    <select class="row-product-name" onchange="onProductNameChange(this)" required>
-                                        <option value="">-- Chọn sản phẩm --</option>
-                                        <!-- Will be populated by JS -->
-                                    </select>
-                                    <input type="hidden" name="san_pham_id[]" class="row-san-pham-id">
-                                </td>
-                                <td>
-                                    <select class="row-color-code" name="ma_mau[]" required onchange="onColorCodeChange(this)">
-                                        <option value="">-- Mã màu --</option>
-                                        {% for mau in mau_sons %}
-                                        <option value="{{ mau.ma_mau }}" data-color-name="{{ mau.ten_mau }}">{{ mau.ma_mau }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </td>
-                                <td>
-                                    <select class="row-color-name" onchange="onColorNameChange(this)">
-                                        <option value="">-- Tên màu --</option>
-                                        {% for mau in mau_sons %}
-                                        <option value="{{ mau.ten_mau }}" data-color-code="{{ mau.ma_mau }}">{{ mau.ten_mau }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </td>
-                                <td>
-                                    <select class="row-paint-type" name="loai_son[]">
-                                        <option value="">-- Loại sơn --</option>
-                                        {% for loai in loai_sons %}
-                                        <option value="{{ loai.ten_loai }}">{{ loai.ten_loai }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </td>
-                                <td>
-                                    <select class="row-volume-unit" onchange="onVolumeChange(this)" required>
-                                        <option value="">-- Dung tích --</option>
-                                    </select>
-                                </td>
-                                <td><input type="text" name="ma_lo[]" value="LOT{{ today|date:'Ym' }}"></td>
-                                <td><input type="date" name="ngay_sx[]" value="{{ today|date:'Y-m-d' }}"></td>
-                                <td><input type="date" name="han_sd[]" value="{{ today|date:'Y-m-d' }}"></td>
-                                <td><input type="number" name="so_luong_thuc[]" value="1" min="1" oninput="calculateRow(this)"></td>
-                                <td><input type="number" name="don_gia[]" class="row-price" step="0.01" oninput="calculateRow(this)"></td>
-                                <td><input type="text" class="row-total" readonly value="0"></td>
-                                <td style="text-align: center;"><button type="button" onclick="removeRow(this)" style="background:none; border:none; color:#ef4444; cursor:pointer;"><i class="fas fa-trash"></i></button></td>
-                            </tr>
+                            <!-- Rows will be injected by JS -->
                         </tbody>
                     </table>
                 </div>
@@ -308,31 +262,30 @@
 </form>
 
 <script>
-    // Data structure for products grouped by name
     const allProducts = [
-        {% for sp in san_phams %}
+        {% for sp in products_json %}
         {
             id: "{{ sp.id }}",
-            sku: "{{ sp.ma_san_pham }}",
-            name: "{{ sp.ten_san_pham }}",
-            volume: "{{ sp.dung_tich.ten_dung_tich }}",
-            unit: "{{ sp.don_vi_tinh.ten_dvt }}",
-            colorCode: "{{ sp.mau_son.ma_mau|default:'' }}",
-            colorName: "{{ sp.mau_son.ten_mau|default:'' }}",
-            paintType: "{{ sp.loai_son.ten_loai|default:'' }}",
-            price: {{ sp.don_gia_nhap|stringformat:".2f" }}
+            dong_id: "{{ sp.dong_id }}",
+            dong_ten: "",
+            mau_id: "{{ sp.mau_id }}",
+            mau_ten: "{{ sp.mau_ten }}",
+            dung_tich_id: "{{ sp.dung_tich_id }}",
+            dung_tich_ten: "{{ sp.dung_tich_ten }}",
+            dvt_id: "{{ sp.dvt_id }}",
+            dvt_ten: "{{ sp.dvt_ten }}",
+            gia: {{ sp.gia }}
         },
         {% endfor %}
     ];
+    {% for dong in dong_san_phams %}
+        allProducts.forEach(sp => {
+            if(sp.dong_id == "{{ dong.id }}") sp.dong_ten = "{{ dong.ten_dong }}";
+        });
+    {% endfor %}
 
-    // Group products by name for the first dropdown
-    const productsByName = {};
-    allProducts.forEach(p => {
-        if (!productsByName[p.name]) {
-            productsByName[p.name] = [];
-        }
-        productsByName[p.name].push(p);
-    });
+    function updateNCCInfo(select) {
+    }
 
     function updateFileName(input) {
         const label = document.getElementById('file-label');
@@ -342,106 +295,146 @@
         }
     }
 
-    function populateProductSelect(select) {
-        const names = Object.keys(productsByName).sort();
-        names.forEach(name => {
-            const opt = document.createElement('option');
-            opt.value = name;
-            opt.textContent = name;
-            select.appendChild(opt);
-        });
-    }
+    function addReceiptRow() {
+        const tbody = document.querySelector('#receipt-items-table tbody');
+        const row = document.createElement('tr');
+        row.className = 'receipt-item-row po-row';
 
-    function onProductNameChange(select) {
-        const row = select.closest('tr');
-        const name = select.value;
-        const volumeSelect = row.querySelector('.row-volume-unit');
-        const idInput = row.querySelector('.row-san-pham-id');
-        const priceInput = row.querySelector('.row-price');
-        const colorCodeInput = row.querySelector('.row-color-code');
-        const colorNameInput = row.querySelector('.row-color-name');
-        const paintTypeInput = row.querySelector('.row-paint-type');
-        
-        // Reset
-        volumeSelect.innerHTML = '<option value="">-- Dung tích --</option>';
-        idInput.value = '';
-        priceInput.value = '';
-        colorCodeInput.value = '';
-        colorNameInput.value = '';
-        paintTypeInput.value = '';
-        
-        if (name && productsByName[name]) {
-            productsByName[name].forEach(variant => {
-                const opt = document.createElement('option');
-                opt.value = variant.id;
-                opt.textContent = `${variant.volume} (${variant.unit})`;
-                opt.dataset.price = variant.price;
-                opt.dataset.colorCode = variant.colorCode;
-                opt.dataset.colorName = variant.colorName;
-                opt.dataset.paintType = variant.paintType;
-                volumeSelect.appendChild(opt);
-            });
+        const dongs = {};
+        allProducts.forEach(sp => { if (sp.dong_id && sp.dong_ten) dongs[sp.dong_id] = sp.dong_ten; });
+
+        let dongOptions = '<option value="">- Chọn Dòng -</option>';
+        for (let [id, ten] of Object.entries(dongs)) {
+            dongOptions += `<option value="${id}">${ten}</option>`;
         }
-        calculateRow(row.querySelector('input[name="so_luong_thuc[]"]'));
+
+        row.innerHTML = `
+            <td>
+                <select class="form-select row-dong" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;" onchange="onDongChange(this)">${dongOptions}</select>
+                <input type="hidden" name="san_pham_id[]" class="row-sp-id">
+            </td>
+            <td>
+                <select class="form-select row-mau" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;" onchange="onMauChange(this)"><option value="">- Tên màu -</option></select>
+            </td>
+            <td>
+                <select class="form-select row-dung-tich" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;" onchange="onDungTichChange(this)"><option value="">- ĐVT -</option></select>
+            </td>
+            <td>
+                <select class="form-select row-quy-cach" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;" onchange="onQuyCachChange(this)"><option value="">- Quy cách -</option></select>
+            </td>
+            <td><input type="text" name="ma_lo[]" value="LOT{{ today|date:'Ym' }}" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;"></td>
+            <td><input type="date" name="ngay_sx[]" value="{{ today|date:'Y-m-d' }}" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;"></td>
+            <td><input type="date" name="han_sd[]" value="{{ today|date:'Y-m-d' }}" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;"></td>
+            <td><input type="number" name="so_luong[]" class="qty row-sl" value="1" min="1" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px; text-align: center;" oninput="calculateRowTotal(this)"></td>
+            <td><input type="number" name="don_gia[]" class="row-gia" step="0.01" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px;" oninput="calculateRowTotal(this)"></td>
+            <td><input type="text" class="row-total row-thanh-tien" readonly value="0" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px; background: #f8fafc;"></td>
+            <td style="text-align: center;"><button type="button" onclick="removeRow(this)" style="background:none; border:none; color:#ef4444; cursor:pointer;"><i class="fas fa-trash"></i></button></td>
+        `;
+        tbody.appendChild(row);
     }
 
-    function onVolumeChange(select) {
+    function onDongChange(select) {
         const row = select.closest('tr');
-        const opt = select.options[select.selectedIndex];
-        const idInput = row.querySelector('.row-san-pham-id');
-        const priceInput = row.querySelector('.row-price');
-        const colorCodeInput = row.querySelector('.row-color-code');
-        const colorNameInput = row.querySelector('.row-color-name');
-        const paintTypeInput = row.querySelector('.row-paint-type');
+        const dongId = select.value;
+        const mauSelect = row.querySelector('.row-mau');
         
-        if (opt.value) {
-            idInput.value = opt.value;
-            priceInput.value = opt.dataset.price;
-            colorCodeInput.value = opt.dataset.colorCode;
-            colorNameInput.value = opt.dataset.colorName;
-            paintTypeInput.value = opt.dataset.paintType;
+        row.querySelector('.row-sp-id').value = '';
+        row.querySelector('.row-gia').value = '';
+        
+        const validSps = allProducts.filter(sp => sp.dong_id == dongId);
+        const maus = {};
+        validSps.forEach(sp => { maus[sp.mau_id] = sp.mau_ten; });
+        
+        let mauOptions = '<option value="">- Tên màu -</option>';
+        for (let [id, ten] of Object.entries(maus)) {
+            mauOptions += `<option value="${id}">${ten}</option>`;
+        }
+        mauSelect.innerHTML = mauOptions;
+        row.querySelector('.row-dung-tich').innerHTML = '<option value="">- ĐVT -</option>';
+        row.querySelector('.row-quy-cach').innerHTML = '<option value="">- Quy cách -</option>';
+        calculateRowTotal(select);
+    }
+
+    function onMauChange(select) {
+        const row = select.closest('tr');
+        const dongId = row.querySelector('.row-dong').value;
+        const mauId = select.value;
+        
+        const validSps = allProducts.filter(sp => sp.dong_id == dongId && sp.mau_id == mauId);
+        const dungTichs = {};
+        validSps.forEach(sp => { dungTichs[sp.dung_tich_id] = sp.dung_tich_ten; });
+        
+        const dungTichSelect = row.querySelector('.row-dung-tich');
+        let dtOptions = '<option value="">- ĐVT -</option>';
+        for (let [id, ten] of Object.entries(dungTichs)) {
+            dtOptions += `<option value="${id}">${ten}</option>`;
+        }
+        dungTichSelect.innerHTML = dtOptions;
+        
+        row.querySelector('.row-quy-cach').innerHTML = '<option value="">- Quy cách -</option>';
+        row.querySelector('.row-gia').value = '';
+        row.querySelector('.row-sp-id').value = '';
+        
+        calculateRowTotal(select);
+    }
+
+    function onDungTichChange(select) {
+        const row = select.closest('tr');
+        const dongId = row.querySelector('.row-dong').value;
+        const mauId = row.querySelector('.row-mau').value;
+        const dungTichId = select.value;
+
+        const validSps = allProducts.filter(sp => sp.dong_id == dongId && sp.mau_id == mauId && sp.dung_tich_id == dungTichId);
+        const quyCachs = {};
+        validSps.forEach(sp => { quyCachs[sp.dvt_id] = sp.dvt_ten; });
+
+        const quyCachSelect = row.querySelector('.row-quy-cach');
+        let qcOptions = '<option value="">- Quy cách -</option>';
+        for (let [id, ten] of Object.entries(quyCachs)) {
+            qcOptions += `<option value="${id}">${ten}</option>`;
+        }
+        quyCachSelect.innerHTML = qcOptions;
+        
+        row.querySelector('.row-gia').value = '';
+        row.querySelector('.row-sp-id').value = '';
+        
+        calculateRowTotal(select);
+    }
+
+    function onQuyCachChange(select) {
+        const row = select.closest('tr');
+        const dongId = row.querySelector('.row-dong').value;
+        const mauId = row.querySelector('.row-mau').value;
+        const dungTichId = row.querySelector('.row-dung-tich').value;
+        const dvtId = select.value;
+
+        const exactSp = allProducts.find(sp => sp.dong_id == dongId && sp.mau_id == mauId && sp.dung_tich_id == dungTichId && sp.dvt_id == dvtId);
+        
+        if (exactSp) {
+            row.querySelector('.row-sp-id').value = exactSp.id;
+            row.querySelector('.row-gia').value = exactSp.gia;
         } else {
-            idInput.value = '';
-            priceInput.value = '';
-            colorCodeInput.value = '';
-            colorNameInput.value = '';
-            paintTypeInput.value = '';
+            row.querySelector('.row-sp-id').value = '';
+            row.querySelector('.row-gia').value = '';
         }
-        calculateRow(row.querySelector('input[name="so_luong_thuc[]"]'));
+        calculateRowTotal(select);
     }
 
-    function onColorCodeChange(select) {
-        const row = select.closest('tr');
-        const colorNameSelect = row.querySelector('.row-color-name');
-        const selectedOpt = select.options[select.selectedIndex];
-        if (selectedOpt.value) {
-            colorNameSelect.value = selectedOpt.dataset.colorName;
-        }
-    }
-
-    function onColorNameChange(select) {
-        const row = select.closest('tr');
-        const colorCodeSelect = row.querySelector('.row-color-code');
-        const selectedOpt = select.options[select.selectedIndex];
-        if (selectedOpt.value) {
-            colorCodeSelect.value = selectedOpt.dataset.colorCode;
-        }
-    }
-
-    function calculateRow(input) {
-        const row = input.closest('tr');
-        const qty = parseFloat(row.querySelector('input[name="so_luong_thuc[]"]').value) || 0;
-        const price = parseFloat(row.querySelector('input[name="don_gia[]"]').value) || 0;
+    function calculateRowTotal(el) {
+        const row = el.closest('tr');
+        const qty = parseFloat(row.querySelector('.row-sl').value) || 0;
+        const price = parseFloat(row.querySelector('.row-gia').value) || 0;
         const total = qty * price;
-        row.querySelector('.row-total').value = new Intl.NumberFormat('vi-VN').format(total);
+        row.querySelector('.row-thanh-tien').value = new Intl.NumberFormat('vi-VN').format(total) + ' đ';
         calculateGrandTotal();
     }
 
     function calculateGrandTotal() {
         let preTaxTotal = 0;
         document.querySelectorAll('.receipt-item-row').forEach(row => {
-            const totalStr = row.querySelector('.row-total').value.replace(/\./g, '').replace(',', '.');
-            preTaxTotal += parseFloat(totalStr) || 0;
+            const qty = parseFloat(row.querySelector('.row-sl').value) || 0;
+            const price = parseFloat(row.querySelector('.row-gia').value) || 0;
+            preTaxTotal += (qty * price);
         });
 
         const vatRate = parseFloat(document.getElementById('vat-rate').value) || 0;
@@ -451,29 +444,6 @@
         document.getElementById('grand-total-amount').innerText = new Intl.NumberFormat('vi-VN').format(Math.round(grandTotal)) + ' đ';
     }
 
-    function addReceiptRow() {
-        const tbody = document.querySelector('#receipt-items-table tbody');
-        const firstRow = tbody.querySelector('.receipt-item-row');
-        const newRow = firstRow.cloneNode(true);
-        
-        // Reset selects and inputs
-        newRow.querySelector('.row-product-name').selectedIndex = 0;
-        newRow.querySelector('.row-volume-unit').innerHTML = '<option value="">-- Dung tích --</option>';
-        newRow.querySelector('.row-san-pham-id').value = '';
-        newRow.querySelector('.row-color-code').selectedIndex = 0;
-        newRow.querySelector('.row-color-name').selectedIndex = 0;
-        newRow.querySelector('.row-paint-type').selectedIndex = 0;
-        
-        newRow.querySelectorAll('input').forEach(input => {
-            if (input.name !== 'ma_lo[]' && input.name !== 'ngay_sx[]' && input.name !== 'han_sd[]') {
-                input.value = input.name === 'so_luong_thuc[]' ? '1' : '';
-            }
-            if (input.classList.contains('row-total')) input.value = '0';
-        });
-        
-        tbody.appendChild(newRow);
-    }
-
     function removeRow(btn) {
         if (document.querySelectorAll('.receipt-item-row').length > 1) {
             btn.closest('tr').remove();
@@ -481,8 +451,8 @@
         }
     }
 
-    // Initialize first row
-    document.querySelectorAll('.row-product-name').forEach(populateProductSelect);
-    calculateGrandTotal();
+    document.addEventListener('DOMContentLoaded', () => {
+        addReceiptRow();
+    });
 </script>
 {% endblock %}

@@ -41,7 +41,7 @@ def index(request):
         )
 
     # Pagination
-    paginator = Paginator(suppliers_list, 8)
+    paginator = Paginator(suppliers_list, 5)
     page_number = request.GET.get('page')
     suppliers = paginator.get_page(page_number)
 

@@ -363,12 +363,14 @@
             
             <nav class="sidebar-nav">
                 <ul class="nav-list">
+                    {% if can_access_dashboard %}
                     <li class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
                         <a href="{% url 'trangchu:dashboard' %}" class="nav-link">
                             <i class="fas fa-th-large"></i>
                             <span>Tổng quan</span>
                         </a>
                     </li>
+                    {% endif %}
                     {% if can_access_inventory_flow %}
                     <li class="nav-item has-dropdown {% if request.resolver_match.app_name == 'xuat_nhaphang' %}active{% endif %}">
                         <a href="#" class="nav-link dropdown-toggle">
@@ -425,7 +427,7 @@
                     <li class="nav-item {% if request.resolver_match.app_name == 'quanlytaikhoan' %}active{% endif %}">
                         <a href="{% url 'quanlytaikhoan:index' %}" class="nav-link">
                             <i class="fas fa-user-friends"></i>
-                            <span>Quản lý tài khoản</span>
+                            <span>{% if can_access_dashboard %}Quản lý tài khoản{% else %}Tài khoản cá nhân{% endif %}</span>
                         </a>
                     </li>
                     {% endif %}
@@ -482,7 +484,7 @@
 
             <!-- Page Content -->
             <main class="dashboard-content">
-                    <!-- Browser Native Alerts -->
+                    <!-- Browser Native Alerts (Sử dụng alert() của trình duyệt) -->
                     {% if messages %}
                     <script>
                         {% for message in messages %}

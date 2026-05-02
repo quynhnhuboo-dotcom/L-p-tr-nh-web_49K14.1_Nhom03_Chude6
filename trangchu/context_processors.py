@@ -1,6 +1,7 @@
 from .permissions import (
     ROLE_DELIVERY,
     can_access_namespace,
+    can_access_dashboard,
     get_primary_role_label,
     has_any_role,
 )
@@ -10,6 +11,7 @@ def role_navigation(request):
     user = getattr(request, "user", None)
     return {
         "current_role_label": get_primary_role_label(user),
+        "can_access_dashboard": can_access_dashboard(user),
         "can_access_accounts": can_access_namespace(user, "quanlytaikhoan"),
         "can_access_suppliers": can_access_namespace(user, "quanlynhacungcap"),
         "can_access_products": can_access_namespace(user, "quanlysanpham"),

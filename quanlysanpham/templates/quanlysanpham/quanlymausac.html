@@ -557,7 +557,7 @@
                     <td class="desc-text">{{ mau.mo_ta|default:"Không có mô tả" }}</td>
                     <td class="text-center">
                         <label class="switch">
-                            <input type="checkbox" {% if mau.trang_thai=='HOAT_DONG' %}checked{% endif %}>
+                            <input type="checkbox" {% if mau.trang_thai == 'HOAT_DONG' %}checked{% endif %}>
                             <span class="slider"></span>
                         </label>
                     </td>
@@ -667,7 +667,7 @@
     document.querySelectorAll('.btn-edit-color').forEach(btn => {
         btn.onclick = function () {
             const id = this.getAttribute('data-id');
-            fetch(`/products/quan-ly-mau-sac/get/${id}/`)
+            fetch(`/quan-ly-san-pham/quan-ly-mau-sac/get/${id}/`)
                 .then(res => res.json())
                 .then(data => {
                     if (data.success) {
@@ -702,7 +702,7 @@
         e.preventDefault();
 
         const id = modalColorId.value;
-        const url = id ? `/products/quan-ly-mau-sac/update/${id}/` : '{% url "quanlysanpham:add_color" %}';
+        const url = id ? `/quan-ly-san-pham/quan-ly-mau-sac/update/${id}/` : '{% url "quanlysanpham:add_color" %}';
 
         const data = {
             ten_mau: document.getElementById('modalTenMau').value,

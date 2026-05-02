@@ -34,8 +34,15 @@ class AuditRecord(models.Model):
 
     @classmethod
     def generate_next_code(cls):
-        last_record = cls.objects.order_by("-id").first()
-        next_number = 1 if last_record is None else last_record.id + 1
+        last_record = cls.objects.order_by("-ma_phieu_kiem_ke").first()
+        if last_record and last_record.ma_phieu_kiem_ke.startswith("MPK"):
+            try:
+                last_number = int(last_record.ma_phieu_kiem_ke[3:])
+                next_number = last_number + 1
+            except ValueError:
+                next_number = 1
+        else:
+            next_number = 1
         return f"MPK{next_number:07d}"
 
     def save(self, *args, **kwargs):

@@ -109,9 +109,11 @@
                             <a href="{% url 'quanlykiemke:view' audit.ma_phieu_kiem_ke %}" class="action-btn btn-view" title="Xem chi tiết">
                                 <i class="far fa-eye"></i>
                             </a>
+                            {% if audit.status != 'HOAN_THANH' %}
                             <a href="{% url 'quanlykiemke:edit' audit.ma_phieu_kiem_ke %}" class="action-btn btn-edit" title="Sửa">
                                 <i class="fas fa-pen"></i>
                             </a>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
